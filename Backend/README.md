@@ -9,31 +9,31 @@ This README holds the **development plan for improving search results**, so the 
 | Phase | What | Status |
 |---|---|---|
 | 0 | Eval harness and baseline | **Done.** Harness in `eval/`; baseline = `eval/results/20261124-203206-rejudged.json` (see "Phase 0 baseline" below) |
-| 1 | Search layer (SearXNG + Brave comparison), real page content | **Next** |
+| 1 | In-house source layer: planner-orchestrated tasks, direct sources, own crawler, real page content | **In progress.** `sources/base.py` and `sources/company_site.py` done; job boards, Common Crawl, GitHub, OpenAlex, fetcher and planner tasks next |
 | 1b | LLM provider switch (`llm_invoke`, Groq gpt-oss-120b for deployment) | Not started. Do before Phase 2 |
 | 2 | Grounded extraction and verification | Not started |
 | 3 | Transparent ranking | Not started |
-| 3.5 | Encrypt sensitive fields | Not started |
-| 4 | User memory | Not started |
-| 5 | Speed and robustness | Not started |
+| 3.5 | Encrypt sensitive fields | **Partly done.** `crypto_store.py` encrypts memory facts; `resume_text` and chat `content` are still plain |
+| 4 | User memory | **Mostly done.** Facts, panel, `/memory` endpoints, planner/synthesizer context, exclusion filter. Left: chat-turn history, `seen_leads`, 👍 / not relevant |
+| 5 | Speed and robustness | **Started.** Classifier merged into planner (`route_and_plan`), memory call gated, default model Sonnet 5.5 |
+| 6 | Parallel browser agents (escalation only) | Later. See "Orchestrator and parallel agents" |
 
 **Who builds what:** each step is tagged **[You]** (the developer writes it), **[Claude]** (Claude writes it) or **[Pair]** (designed together first).
 
 ## Handoff notes (for whoever picks this up next)
 
-**Where things stand (2026-11-24):** Phase 0 is done. Next is Phase 1, starting with the SearXNG Docker setup **[Claude]** and `search_client.py` **[You]**.
+**Where things stand (2026-11-28):** Phases 0 and most of 4 are done; Phase 5 has started. Phase 1 is under way: `sources/base.py` (shared types) and `sources/company_site.py` (crawler) are done and tested (`eval/test_sources_base.py`, `eval/test_company_site.py`). Next: the job-board source, then switching the planner to tasks. SearXNG and Brave are dropped (see Decisions).
 
 **Working agreement:**
 - The developer wants to **understand the design and write parts of the code**. Explain the design first, and give example code with explanations for **[You]** and **[Pair]** steps.
 - The developer **runs eval and test commands themselves**. Give the exact command (PowerShell, run from `Backend/` with `.\venv\Scripts\python.exe`) instead of running long or LLM-heavy jobs. Each pipeline query makes several Claude CLI calls.
 - **Search:**
-  - No paid search API as the default. Brave's free tier is only a comparison.
-  - Never solve CAPTCHAs or get around bot detection. Detect blocks and switch sources.
+  - No third-party search service (paid or free tier, hosted or self-hosted). The source layer is built in-house.
+  - Respect `robots.txt`. Never solve CAPTCHAs or get around bot detection. Detect blocks and switch sources.
 
 **Machine gotchas:**
 - **C: is almost always full (0 MB).** The Claude CLI writes temp files there. Before running anything that calls the LLM, set this in the same terminal:
   `$env:TEMP = "D:\Reacher\Backend\eval\cache\tmp"; $env:TMP = $env:TEMP`
-- **Docker Desktop stores images on C:** by default. Free about 300 MB there, or move its disk image to D: (Settings → Resources → Disk image location), before pulling SearXNG.
 - **`pytest` isn't installed** in the venv: pip needs space on C:. Run the tests with plain Python:
   `.\venv\Scripts\python.exe -c "import sys; sys.path.insert(0,'eval'); import test_metrics as a, test_scoring as b; n=[(m,x) for m in (a,b) for x in dir(m) if x.startswith('test_')]; [getattr(m,x)() for m,x in n]; print('passed', len(n), 'tests')"`
 - **Windows PowerShell 5.1 strips double quotes** inside `python -c "…"`. Use single quotes inside, or a script file.
@@ -66,7 +66,8 @@ The niche is personalized, explainable warm-path discovery for individuals (stud
 
 - **Constraints (2026-11-24):** the app will be **deployed and released**, and **nothing paid** can be used, in development or production. Every component must work on free tiers, and its free-tier limits must be planned for.
 - **LLM in production:** the Claude Code CLI runs on a personal subscription, so it's for **local development and the eval judge only**. The deployed app uses a free-tier, OpenAI-compatible API (first choice: **Groq, `openai/gpt-oss-120b`**), chosen with `LLM_PROVIDER`. See Phase 1b.
-- **Search:** self-hosted **SearXNG**, a metasearch engine that queries several engines and returns JSON. It sits behind a swappable `search_client.py`, and the **Brave Search API free tier** is compared with it in the eval. Search providers are never scraped past a block: the fetcher detects blocks and skips that source.
+- **Search (revised 2026-11-28):** **no third-party search dependency**: no SerpAPI, Brave API or SearXNG. The developer wants to build it and learn, and the project stays free of search vendors. Scraping search engines' results pages isn't an option either: on 2026-11-28 the `robots.txt` of duckduckgo.com (`/html`, `/lite`), mojeek.com, bing.com and search.brave.com all disallowed `/search` for generic bots. So Reacher **finds people at their source**: company websites (sitemap + crawl), the Common Crawl URL index, public job-board APIs, GitHub, OpenAlex and its own index of past results. General web search becomes an optional, last-resort source (`html.duckduckgo.com`, whose robots.txt allows crawling), never the backbone. See Phase 1.
+- **LLM:** the one external service Reacher keeps. A model can't be built in-house, and there's no disk space for local models.
 - **Memory:** **visible and editable** by the user ("What Reacher knows about you" panel).
 - **Privacy:** sensitive free-text fields are **encrypted app-side** with a per-user key, so deleting a user's data really deletes it.
 
@@ -74,9 +75,9 @@ The niche is personalized, explainable warm-path discovery for individuals (stud
 
 ```
 query + chat history + user context (profile + memory)
-  → plan        (1 LLM call: mode + 3–6 search queries; replaces the separate classifier call)
-  → search      (SearXNG / Brave JSON, several engines)
-  → fetch pages (top results, trafilatura text, block detection, Mongo page cache)
+  → plan        (1 LLM call: mode + 3–6 typed source tasks; the orchestrator)
+  → run tasks   (in parallel, code only: own index, company site crawl, Common Crawl, job boards, GitHub, OpenAlex, last-resort web search)
+  → fetch pages (top pages, trafilatura text, block detection, Mongo page cache)
   → extract     (LLM per page batch: leads + evidence quote)
   → verify      (code: name in page text, source URL was fetched, email only if literally on the page)
   → dedupe and merge (code: normalized name + company, merged sources)
@@ -180,36 +181,101 @@ The old pipeline was run with `--quick --profiles both`, then re-scored with the
 - **LinkedIn and data brokers** (RocketReach, ZoomInfo) block every automated fetch, so leads citing them can't be verified. Some broker profiles are jokes.
 - The old scraper sends a **fake Chrome User-Agent**. Wikipedia returns 403 to generic programmatic User-Agents and asks bots to identify themselves.
 
-## Phase 1: Search layer and real page content
+## Phase 1: In-house source layer and real page content
 
-**Additions from the Phase 0 findings:**
-- **Turn off the `duckduckgo` engine in SearXNG** while the dev machine's IP is blocked. Use Brave, Mojeek, Wikipedia, Bing and other engines. Keep the engine list in `settings.yml`, so it's easy to change back.
-- **Fetch politely:**
-  - Use an honest, descriptive User-Agent such as `ReacherBot/0.1 (+<project or contact URL>)` instead of pretending to be Chrome.
-  - Check `robots.txt` before fetching a page.
-  - Limit concurrency per domain and pause between searches; no bursts of parallel searches.
-  - Skip any site that refuses. Never work around a block.
-- **Treat LinkedIn, data broker and social URLs as non-evidence.** The fetcher doesn't try them, and Phase 2 verification drops leads that rely only on them.
-- **Measure with the eval:** "Source actually fetched" should go from 0% toward 100%, and verified useful leads per query should rise above 0.90.
+**Idea:** search engines are a detour. Reacher wants people, and people are listed at their source: a company's team and blog-author pages, its job boards, its GitHub org, papers by its researchers. Phase 1 goes to those sources directly, and keeps everything it finds in its own index so the next query starts ahead.
 
-- **[Claude]** `docker/searxng/` (`docker-compose.yml` + `settings.yml`): JSON output enabled, a few engines (e.g. duckduckgo, brave, mojeek, wikipedia), limiter off for local use, served at `http://localhost:8888`.
-- **[You]** `search_client.py`: `async def search(query, max_results=8) -> list[SearchHit]` with fields `{url, title, snippet, engine}`. It needs a timeout, retry once, and dedup by URL. A `SEARCH_PROVIDER` setting picks the provider.
-- **[Claude]** Brave Search API provider. **Compare SearXNG, Brave and today's DuckDuckGo baseline with the eval**, then pick the default from the data.
-- **[Pair]** The planner (`planner.py`) outputs **search queries** (3–6), not URLs, and does the PERSON / COMPANY / GENERAL classification in the same call. That saves one LLM call per query.
-- **[Pair]** **Non-LinkedIn source strategies** in the planner:
-  - company team and leadership pages
-  - conference speaker lists and talk pages
-  - GitHub contributors to projects in the user's stack
-  - papers and author pages
-  - engineering blogs
-  - alumni pages and news
-- **[Claude]** `fetcher.py`:
-  - Fetches the top N unique result URLs concurrently, with a per-domain limit.
-  - Extracts main text with **trafilatura** (already installed, currently unused).
-  - Detects blocks: HTTP 403 or 429, CAPTCHA or "unusual traffic" markers, or almost no text. A blocked page is marked and skipped, never sent to the LLM.
-  - Uses BrowserUse only for pages that need JavaScript, with `max_steps` and a timeout.
-- **[Claude]** A `page_cache` Mongo collection (`url`, `text`, `fetched_at`) with a TTL index of about 24 hours.
-- Re-run the eval. Expect grounding and lead count to go up.
+**The planner becomes the orchestrator.** `route_and_plan` (already one LLM call) stops writing DuckDuckGo URLs. It returns typed **tasks**, and plain-code workers run them in parallel. Only the planner and the extractor use the LLM.
+
+```
+"ML engineers at Nvidia who went to UMD"
+  → route_and_plan → PERSON + tasks:
+      company_site   nvidia.com          goal: team, research and blog-author pages about ML
+      github_org     NVIDIA              goal: contributors to ML repos
+      openalex       NVIDIA + "University of Maryland"   goal: ML researchers with a UMD history
+      web_query      "NVIDIA machine learning engineer University of Maryland"   (last resort)
+  → workers run all tasks at once (asyncio.gather), each with a time budget
+  → pages and structured records → Phase 2 extraction
+```
+
+### Interfaces **[Pair]**
+
+New package `Backend/sources/`. Each source is a small module with one async function; there are no provider classes.
+
+```python
+# sources/base.py
+@dataclass
+class Task:
+    kind: Literal["company_site", "job_board", "github_org", "openalex", "web_query"]
+    target: str          # domain, org name, institution or query text
+    goal: str            # what to look for, passed on to extraction
+    hints: list[str] = field(default_factory=list)   # e.g. ["machine learning", "UMD"]
+
+@dataclass
+class Found:
+    url: str             # page or record the evidence came from
+    source: str          # "crawl", "commoncrawl", "greenhouse", "github", "openalex", "web", "index"
+    title: str = ""
+    text: str = ""       # main page text, filled in by the fetcher
+    person: PersonRecord | None = None   # structured fields when the source has them (name, title, company...)
+
+# sources/__init__.py
+async def run_tasks(tasks: list[Task], budget_s: float = 25) -> list[Found]: ...
+```
+
+### Sources, in build order
+
+1. **Company-site crawler** (`sources/company_site.py`). **Done 2026-11-28** (written by Claude at the developer's request). Try it: `.\venv\Scripts\python.exe -m sources.company_site nvidia.com "machine learning" research`.
+   - **Lessons from the first live runs:** trafilatura drops name grids as boilerplate (NVIDIA's people pages gave 515 chars of menu text), so `choose_text` falls back to menu-free plain text. Words inside article slugs ("building-the-executive-team") and ambiguous words ("money-management") must not count as team pages. Regional copies (`/en-gb/`) are deduplicated.
+   - **Known limits:** sites built on user content (huggingface.co, github.com, medium.com) return users, not employees, so the planner should send other task kinds there. JSON-LD "Person" records are unverified (Phase 2). Pages that need JavaScript aren't rendered yet (fetcher, below).
+   - Resolve company → domain: use the lead's `domain` if known, otherwise Wikidata's "official website" (P856) through its free API, otherwise try `<name>.com` and check the homepage title.
+   - Read `robots.txt` (the standard library's `urllib.robotparser`), then `sitemap.xml` (and sitemap indexes).
+   - Score URLs by path words (`team`, `people`, `leadership`, `about`, `author`, `speakers`, `research`, `engineering`, `blog`) plus the task's `hints`. Fetch the top 5–10.
+   - No sitemap: breadth-first crawl from the homepage, depth 2, same domain only, at most 20 pages, with the same scoring.
+2. **[Claude] Common Crawl URL index** (`sources/commoncrawl.py`). It's free, open data with no key: `index.commoncrawl.org/<crawl>-index?url=<domain>/*&output=json` lists the URLs Common Crawl has seen on a domain. Use it when a site has no sitemap. Filter by the same path scoring, then fetch live pages. It's slow, so cache the results per domain for a week.
+3. **[Claude] Job boards** (`sources/job_board.py`): the public posting APIs of Greenhouse (`boards-api.greenhouse.io/v1/boards/<company>/jobs`), Lever (`api.lever.co/v0/postings/<company>`) and Ashby (`api.ashbyhq.com/posting-api/job-board/<company>`). They give team names, locations and sometimes hiring-manager names, and they make COMPANY mode much better ("who is hiring for X").
+4. **[You] GitHub** (`sources/github.py`): an org's public members and the top contributors of its most-starred repos matching the hints. The REST API allows 60 requests an hour without a token; an optional free personal token in `.env` raises that.
+5. **[Claude] OpenAlex** (`sources/openalex.py`): authors affiliated with a company institution, filtered by topic, with past affiliations (warm paths via school). Check OpenAlex's current access rules when building it; set a project contact address in `.env` if they ask for one.
+6. **[Claude] Web query, last resort** (`sources/web.py`): `html.duckduckgo.com` only (its `robots.txt` allows crawling), at most one query per request, with block detection. It's off by default when the other sources return enough.
+7. **[Pair] Own index** (`sources/index.py`): a Mongo `people_index` of every verified lead (Phase 2) with its sources and `seen_at`, and a `page_cache` of fetched pages (TTL about 24 hours). It's checked first for every task. Over time this is Reacher's own search engine.
+
+### Fetching **[Claude]** (`fetcher.py`)
+
+- Fetch pages concurrently, at most 2 at a time per domain, with a short pause between requests to the same domain.
+- Honest User-Agent: `ReacherBot/0.1 (+<project URL>)`. Check `robots.txt` before every domain; cache the parsed rules.
+- Main text with **trafilatura** (already installed, unused). Pull schema.org `Person` JSON-LD and `mailto:` links when present.
+- Detect blocks: HTTP 403 or 429, CAPTCHA or "unusual traffic" markers, or almost no text. A blocked page is marked, skipped and never sent to the LLM.
+- Pages that need JavaScript: render with plain Playwright (installed with browser-use), **no LLM agent**. This replaces `_render_js_pages`, which today starts a full browser-use agent per page.
+- Never fetch LinkedIn, data brokers (RocketReach, ZoomInfo) or social sites. They block bots and can't be verified.
+
+### Planner changes **[Pair]**
+
+- `RoutedPlan.steps` becomes `tasks: list[Task]` (2–5 tasks). The prompt teaches which task kinds fit which query and gives examples; DuckDuckGo URL rules are removed.
+- Keep `generate_plan` working for the eval until the eval switches to `route_and_plan`.
+
+### Measure
+
+- Re-run the eval and compare with the baseline (`--compare`). Targets: **source actually fetched** from 0% toward 100%, **verified useful leads per query** above 0.90, and company/alumni queries above 0.
+- Log per task: source, pages fetched, pages blocked, time. Sources that never contribute leads get dropped from the prompt.
+
+## Orchestrator and parallel agents (Phase 6, later)
+
+**Question (2026-11-28):** could an orchestrator agent start several browser agents that browse in parallel to find results?
+
+**It works technically:** browser-use can run several `Agent`s at once, each in its own browser context, started with `asyncio.gather`. Phase 1 already has the orchestrator part: `route_and_plan` hands out tasks and the workers run in parallel. The question is what the workers should be.
+
+**As the main search method it would be worse than code workers:**
+- **Cost:** a browser agent makes one LLM call per step, each carrying the page's DOM (up to 16k input tokens). 4 agents × 10–15 steps is 40–60 LLM calls per query, against 2 today.
+- **Speed:** each step is a Claude CLI process plus a page load, so 2–5 minutes per query, longer than the frontend waits.
+- **Blocks:** headless browsers hitting search engines from one IP get CAPTCHAs sooner, and the agents may not solve them. Their natural starting point, a search engine, is exactly what robots.txt forbids.
+- **Reliability:** each agent can wander off, loop or stop early. More agents means more partial failures to merge.
+
+**Where agents do pay off,** as an escalation step after the code workers:
+- a high-value page that needs interaction (a "load more" team directory, a filterable speaker list, tabs);
+- the user asks to go deeper on one lead or one company;
+- `/enrich`, which already runs an agent per person.
+
+**Plan:** an `agent_explore` task kind that the orchestrator may emit only for a specific URL found by the code workers. At most 2 agents at once, `max_steps` 8, a 60-second timeout each, and they never start on a search engine. Build it after Phase 2, so the eval shows whether the extra cost finds leads the crawler missed.
 
 ## Phase 1b: LLM provider switch
 
@@ -291,8 +357,9 @@ Facts stay small (tens of items), so they fit in a prompt with no embeddings. Ad
 
 ## Phase 5: Speed and robustness
 
+- **Done (2026-11-28):** classifier merged into the planner (`route_and_plan`, with the old classifier as a fallback when the reply doesn't parse); the memory LLM call only runs on preference cues plus a 20% sample (`should_update_memory`); default model `claude-sonnet-5-5`.
 - **[Claude]** Use a faster model for planning, extraction and memory calls (model choice per call in `claude_code_invoke`).
-- **[Claude]** try/except plus a friendly fallback in `/processQuery` for CLI timeouts and bad JSON.
+- **[Claude]** try/except plus a friendly fallback in `/processQuery` for CLI timeouts.
 - **[Claude]** Raise the frontend's 30s `REQUEST_TIMEOUT_MS` in `Home.vue`, which cuts off searches today.
 - **[You]** Save `/enrich` results back to the chat's leads.
 
@@ -300,7 +367,7 @@ Facts stay small (tens of items), so they fit in a prompt with no embeddings. Ad
 
 ## Files
 
-- **New:** `search_client.py`, `fetcher.py`, `verify.py`, `ranking.py`, `crypto_store.py`, `memory.py`, `eval/`, and `docker/searxng/` at the repo root.
+- **New:** `sources/` (`base.py`, `company_site.py`, `commoncrawl.py`, `job_board.py`, `github.py`, `openalex.py`, `web.py`, `index.py`), `fetcher.py`, `verify.py`, `ranking.py`. Already added: `crypto_store.py`, `memory.py`, `eval/`.
 - **Changed:**
   - `pipeline.py` (stage order)
   - `planner.py` (prompts, schemas)
@@ -312,7 +379,7 @@ Facts stay small (tens of items), so they fit in a prompt with no embeddings. Ad
 
 ## Verification
 
-- `docker compose up` in `docker/searxng`, then `curl "http://localhost:8888/search?q=test&format=json"` returns results.
+- Each source module can be run alone on one task (e.g. `company_site` on `nvidia.com`) and prints what it found, the pages it skipped because of `robots.txt`, and any blocks.
 - `python eval/run_eval.py` after each phase, compared with the baseline. Targets:
   - grounding of at least 95% after Phase 2;
   - higher mean relevance after Phase 3;
