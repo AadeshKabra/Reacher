@@ -9,7 +9,7 @@ This README holds the **development plan for improving search results**, so the 
 | Phase | What | Status |
 |---|---|---|
 | 0 | Eval harness and baseline | **Done.** Harness in `eval/`; baseline = `eval/results/20261124-203206-rejudged.json` (see "Phase 0 baseline" below) |
-| 1 | In-house source layer: planner-orchestrated tasks, direct sources, own crawler, real page content | **In progress.** `sources/base.py` and `sources/company_site.py` done; job boards, Common Crawl, GitHub, OpenAlex, fetcher and planner tasks next |
+| 1 | In-house source layer: planner-orchestrated tasks, direct sources, own crawler, real page content | **Wired up 2026-11-29.** The planner returns tasks; `company_site`, `job_board` and `web_query` run them; the synthesizer reads their pages (`REACHER_PIPELINE=legacy` keeps the old path). Next: eval run vs baseline |
 | 1b | LLM provider switch (`llm_invoke`, Groq gpt-oss-120b for deployment) | Not started. Do before Phase 2 |
 | 2 | Grounded extraction and verification | Not started |
 | 3 | Transparent ranking | Not started |
@@ -22,7 +22,7 @@ This README holds the **development plan for improving search results**, so the 
 
 ## Handoff notes (for whoever picks this up next)
 
-**Where things stand (2026-11-28):** Phases 0 and most of 4 are done; Phase 5 has started. Phase 1 is under way: `sources/base.py` (shared types) and `sources/company_site.py` (crawler) are done and tested (`eval/test_sources_base.py`, `eval/test_company_site.py`). Next: the job-board source, then switching the planner to tasks. SearXNG and Brave are dropped (see Decisions).
+**Where things stand (2026-11-29):** The source layer is live in `/processQuery`: `route_and_plan` returns tasks, `sources.run_tasks` runs them in parallel, `pipeline.collect_pages` turns results into pages, and the existing synthesizer reads them. First live search ("ML engineers at Nvidia", 42 s) returned 7 real NVIDIA researchers, every one citing a page Reacher fetched. **Next: run the eval** (`--quick --label sources`, then `--compare` with the baseline), then the bounded planner agent loop, then GitHub/OpenAlex sources.
 
 **Working agreement:**
 - The developer wants to **understand the design and write parts of the code**. Explain the design first, and give example code with explanations for **[You]** and **[Pair]** steps.
@@ -233,10 +233,13 @@ async def run_tasks(tasks: list[Task], budget_s: float = 25) -> list[Found]: ...
    - Score URLs by path words (`team`, `people`, `leadership`, `about`, `author`, `speakers`, `research`, `engineering`, `blog`) plus the task's `hints`. Fetch the top 5–10.
    - No sitemap: breadth-first crawl from the homepage, depth 2, same domain only, at most 20 pages, with the same scoring.
 2. **[Claude] Common Crawl URL index** (`sources/commoncrawl.py`). It's free, open data with no key: `index.commoncrawl.org/<crawl>-index?url=<domain>/*&output=json` lists the URLs Common Crawl has seen on a domain. Use it when a site has no sitemap. Filter by the same path scoring, then fetch live pages. It's slow, so cache the results per domain for a week.
-3. **[Claude] Job boards** (`sources/job_board.py`): the public posting APIs of Greenhouse (`boards-api.greenhouse.io/v1/boards/<company>/jobs`), Lever (`api.lever.co/v0/postings/<company>`) and Ashby (`api.ashbyhq.com/posting-api/job-board/<company>`). They give team names, locations and sometimes hiring-manager names, and they make COMPANY mode much better ("who is hiring for X").
+3. **Job boards** (`sources/job_board.py`). **Done 2026-11-28.** Try it: `.\venv\Scripts\python.exe -m sources.job_board stripe "machine learning" Seattle`.
+   - Finds the board from links on the company's own careers page, else by guessing the token from the name (Greenhouse confirms the company name; Lever and Ashby guesses are flagged in the summary). Public posting APIs, so robots.txt doesn't apply; responses can be large (Ashby: 14.7 MB for OpenAI), so `MAX_API_BYTES` is 25 MB.
+   - Returns one summary record (roles, teams, locations, matches for the hints) plus up to 15 matching jobs, with a "Reporting line" when the description says who the role reports to (about 7% of OpenAI's postings, none of Palantir's).
+   - Live 2026-11-28: Stripe (Greenhouse, 771 roles), Palantir (Lever, 305), OpenAI (Ashby, 876), 5-8 s each. **Not covered:** Workable, Workday, SmartRecruiters and in-house boards (Hugging Face: no board found).
 4. **[You] GitHub** (`sources/github.py`): an org's public members and the top contributors of its most-starred repos matching the hints. The REST API allows 60 requests an hour without a token; an optional free personal token in `.env` raises that.
 5. **[Claude] OpenAlex** (`sources/openalex.py`): authors affiliated with a company institution, filtered by topic, with past affiliations (warm paths via school). Check OpenAlex's current access rules when building it; set a project contact address in `.env` if they ask for one.
-6. **[Claude] Web query, last resort** (`sources/web.py`): `html.duckduckgo.com` only (its `robots.txt` allows crawling), at most one query per request, with block detection. It's off by default when the other sources return enough.
+6. **Web query, last resort** (`sources/web.py`). **Done 2026-11-29.** `html.duckduckgo.com` only (its robots.txt allows crawling): one search, then the top 3 result pages are fetched and read; LinkedIn, data brokers and social sites are never fetched; snippets of unread results are passed on, labeled as unread (`Found.fetched=False`). HTTP 202 is DuckDuckGo's rate limit and is reported as blocked. **Still blocked from the dev machine on 2026-11-29**, so the planner names likely companies itself for queries that name none.
 7. **[Pair] Own index** (`sources/index.py`): a Mongo `people_index` of every verified lead (Phase 2) with its sources and `seen_at`, and a `page_cache` of fetched pages (TTL about 24 hours). It's checked first for every task. Over time this is Reacher's own search engine.
 
 ### Fetching **[Claude]** (`fetcher.py`)
@@ -257,6 +260,29 @@ async def run_tasks(tasks: list[Task], budget_s: float = 25) -> list[Found]: ...
 
 - Re-run the eval and compare with the baseline (`--compare`). Targets: **source actually fetched** from 0% toward 100%, **verified useful leads per query** above 0.90, and company/alumni queries above 0.
 - Log per task: source, pages fetched, pages blocked, time. Sources that never contribute leads get dropped from the prompt.
+
+### First eval of the sources path (2026-11-30)
+
+`eval/results/20261130-031008-sources.json` (`--quick`, 5 queries) vs the baseline:
+
+| Metric | Baseline | Sources |
+|---|---|---|
+| Source actually fetched | 0% | **100%** |
+| Verified useful leads / query | 0.90 | **1.20** |
+| Fabricated leads | 1 | 0 |
+| Unreadable sources | 7 | 0 |
+| Latency mean | 22.1 s | 26.5 s |
+
+The baseline ran 10 queries (each with and without a profile), this run 5: a strong signal, not an exact delta.
+
+Per query: Hugging Face 5/6 useful (blog authors); Nvidia 6 real researchers but 0 useful (the directory lists researchers, not engineers, and no titles); Cloudflare 0 leads (crawler picked product pages); DC startups 1 company (planner chose one); UMD alumni at Meta 0 (no directory, web search blocked).
+
+**Fixes made the same day** (re-run the eval to measure):
+- `score_url`: hints only add points to pages with a strong people signal (a people word as a whole segment, a short slug, or a blog/research subdomain). Pages need `MIN_SCORE` 2. Subdomains like `blog.` and `research.` count (`SUBDOMAIN_WORDS`). On user-content sites (`USER_CONTENT_SITES`: huggingface.co, github.com…) usernames like `rc-hack-team` are ignored. Live: cloudflare.com now gives 8 blog author pages; huggingface.co gives 8 inference blog posts.
+- Planner: engineering/research blog hosts as targets for engineers (`blog.cloudflare.com`, `developer.nvidia.com`); COMPANY queries get job_board tasks for 3-4 companies with role and location hints.
+- `job_board`: hints match locations as boards write them ("Washington, D.C.", "Rosslyn, VA" for "DC").
+
+**Still open:** alumni queries (need GitHub / OpenAlex), Workday-hosted job boards (Nvidia), web search blocked from the dev machine.
 
 ## Orchestrator and parallel agents (Phase 6, later)
 

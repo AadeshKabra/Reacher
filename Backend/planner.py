@@ -1,6 +1,7 @@
 import json
 from llm_provider import claude_code_invoke, PlanResponse, RoutedPlan, SynthesisResponse
 from resume_profile import format_resume_profile
+from sources import Task, parse_tasks
 
 PLANNER_PROMPT = """You are a research planner for FINDING PEOPLE for cold outreach.
 Given a user query and an optional structured user profile, output a JSON plan with search URLs to scrape.
@@ -72,36 +73,58 @@ STEP 1. Classify the user query into exactly one mode:
 - COMPANY: discover companies, startups or organizations
 - GENERAL: anything else (advice, factual question, greeting, cold-email help)
 
-STEP 2. If the mode is GENERAL, return "steps": []. Otherwise output 2-4 search URLs to scrape.
+STEP 2. If the mode is GENERAL, return "tasks": []. Otherwise plan 2-5 TASKS. Each task sends
+one of Reacher's own source tools to look in one place. Plain code runs the tasks, so be specific.
 
-RULES FOR ALL SEARCHES:
-- Use DuckDuckGo for search (NOT Google — it blocks bots)
-- Search format: https://duckduckgo.com/html/?q=YOUR+QUERY
-- Replace spaces with + in the query.
-- Do NOT include LinkedIn URLs (they block scraping)
-- The user query is the primary intent — never ignore it in favor of the profile
-- Follow USER MEMORY: never search for anything it excludes; use its preferences and goals to shape searches.
+TASK KINDS:
+- company_site: crawls a company's own website for team, leadership, research, speaker and
+  blog-author pages. target = the company's domain if you know it ("nvidia.com"), else its name.
+  Best source of real names. Use it for every company the query names.
+- job_board: reads the company's public job board (Greenhouse, Lever or Ashby): open roles,
+  teams, locations, sometimes who a role reports to. target = company name ("Stripe").
+  Use it to see which teams are hiring, and for COMPANY queries about who is hiring.
+- web_query: one general web search, as a LAST RESORT. target = plain search words (no URLs,
+  no "site:linkedin.com"). Often unavailable, so never rely on it alone. At most 1 per plan.
+
+RULES:
+- The user query is the primary intent — never ignore it in favor of the profile.
+- PERSON queries:
+  - Give each named company a company_site task (and job_board when roles or hiring matter).
+  - Engineering and research blogs are the best place to find ENGINEERS by name: their posts name
+    the authors. If the company has one on its own host, add a company_site task for that host as
+    target, e.g. "blog.cloudflare.com", "engineering.fb.com", "developer.nvidia.com",
+    "netflixtechblog.com". Always do this when the query mentions a blog.
+  - A company's main site often lists only leaders or researchers. When the query asks for
+    engineers, prefer the engineering blog host over the main domain.
+  - If the query names NO company, choose 2-3 specific real companies that fit the query, the
+    profile and the memory, and plan tasks for them. Add one web_query for the query itself.
+- COMPANY queries:
+  - Choose 3-4 specific real companies that fit the query, the profile and the memory (industry,
+    location, stage, skills), and give EACH one a job_board task. Their open roles are the evidence
+    of who is hiring, for what and where. Put the role and location in hints (e.g. ["security", "Washington"]).
+  - Add a company_site task only when the query asks about the people or the culture.
+  - Add one web_query for the query itself.
+- hints: 1-4 short words or phrases the source should look for: roles, topics, teams, locations,
+  schools (e.g. ["machine learning", "research", "Seattle"]). No full sentences.
+- goal: one short sentence on what this task should find.
+- Follow USER MEMORY: never plan a task for anything it excludes; use its preferences and goals.
   Items marked (guess) are hints only.
 - Use RECENT QUERIES only to understand follow-ups (e.g. "narrow it down to Seattle"); otherwise plan for the current query.
+- Prefer warm paths from the profile when they fit (shared school, past employers, tech stack): put them in hints.
 
-PERSON mode:
-- Goal: find people with names, job titles and contact information.
-- Do NOT link to generic career/about pages - these don't have individual people
-- Combine query intent with profile skills, companies, schools, locations and target roles
-- Prefer warm-path angles when they fit (alumni + company, shared stack + team pages, industry speakers)
-- Good strategies: "site:nvidia.com ML engineer team", "nvidia machine learning engineer name email",
-  "nvidia ML engineer speaker conference", "nvidia machine learning blog author", "UMD alumni Stripe engineer"
-
-COMPANY mode:
-- Goal: find companies, startups or organizations matching the query.
-- Prefer lists and directories: "top cybersecurity startups DC", "site:builtin.com", "site:ycombinator.com/companies", "site:wellfound.com"
-- Bias toward companies that fit the user's skills, industries, locations and target roles while still answering the query
+EXAMPLE
+Query: "ML engineers at Nvidia who went to UMD"
+{{"mode": "PERSON", "tasks": [
+  {{"kind": "company_site", "target": "nvidia.com", "goal": "research and team pages listing ML engineers", "hints": ["machine learning", "research"]}},
+  {{"kind": "job_board", "target": "Nvidia", "goal": "which ML teams are hiring and where", "hints": ["machine learning"]}},
+  {{"kind": "web_query", "target": "Nvidia machine learning engineer University of Maryland", "goal": "UMD alumni at Nvidia", "hints": []}}
+]}}
 
 Respond with ONLY valid JSON, no markdown:
 {{
   "mode": "PERSON" | "COMPANY" | "GENERAL",
-  "steps": [
-    {{"url": "https://...", "goal": "what to extract from this page"}}
+  "tasks": [
+    {{"kind": "company_site" | "job_board" | "web_query", "target": "...", "goal": "...", "hints": ["..."]}}
   ]
 }}
 
@@ -113,10 +136,11 @@ USER PROFILE (structured):
 {memory}"""
 
 
-async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[str, list[dict]]:
-  """One LLM call that classifies the query and, for PERSON/COMPANY, plans the searches.
+async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[str, list[Task]]:
+  """One LLM call that classifies the query and, for PERSON/COMPANY, plans source tasks.
 
-  Replaces the separate classifier call. Returns (mode, steps); steps is [] for GENERAL.
+  Replaces the separate classifier call. Returns (mode, tasks); tasks is [] for GENERAL.
+  Invalid tasks are dropped one by one (sources.parse_tasks).
   """
   result = await claude_code_invoke(
       system="You are a query router and research planner. Respond with only valid JSON.",
@@ -127,8 +151,8 @@ async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[s
       ),
       schema=RoutedPlan,
   )
-  steps = [] if result.mode == "GENERAL" else [{"url": s.url, "goal": s.goal} for s in result.steps]
-  return result.mode, steps
+  tasks = [] if result.mode == "GENERAL" else parse_tasks(result.tasks)
+  return result.mode, tasks
 
 
 SYNTHESIZER_PROMPT = """

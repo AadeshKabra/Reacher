@@ -84,6 +84,7 @@ class Found:
     title: str = ""
     text: str = ""                  # main page text, filled in by the fetcher
     person: PersonRecord | None = None
+    fetched: bool = True            # False for search snippets: the page itself was never read
 
 
 @dataclass

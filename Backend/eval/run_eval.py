@@ -88,6 +88,17 @@ def instrument_pipeline(pipeline_module) -> None:
     pipeline_module.scrape_multiple = scrape_multiple
     pipeline_module.scrape_with_follow = scrape_with_follow
 
+    # Sources path (REACHER_PIPELINE=sources): every page comes through collect_pages.
+    if hasattr(pipeline_module, "collect_pages"):
+        original_collect = pipeline_module.collect_pages
+
+        async def collect_pages(tasks):
+            pages = await original_collect(tasks)
+            _captured_pages.extend(pages)
+            return pages
+
+        pipeline_module.collect_pages = collect_pages
+
 
 def summarize_pipeline_pages(pages) -> dict:
     """Pipeline-side fetch stats. Pages are read after the run, so JS renders are included."""

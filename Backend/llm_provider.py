@@ -56,9 +56,13 @@ class PlanResponse(BaseModel):
     steps: list[PlanStep]
 
 class RoutedPlan(BaseModel):
-    """Classification and plan from one LLM call. steps is empty for GENERAL."""
+    """Classification and source tasks from one LLM call. tasks is empty for GENERAL.
+
+    tasks stays loose (plain dicts) on purpose: sources.parse_tasks validates each one,
+    so a single bad task is dropped instead of failing the whole plan.
+    """
     mode: Literal["PERSON", "COMPANY", "GENERAL"]
-    steps: list[PlanStep] = []
+    tasks: list[dict] = []
 
 class Lead(BaseModel):
     name: str

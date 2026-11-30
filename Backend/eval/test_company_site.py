@@ -8,8 +8,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from bs4 import BeautifulSoup
 
+from sources.client import USER_AGENT
 from sources.company_site import (
-    USER_AGENT, _gunzip_capped, as_domain, canonical, extract_links, extract_page,
+    _gunzip_capped, as_domain, canonical, extract_links, extract_page,
     is_blocked, jsonld_people, locale_free_key, parse_sitemap, same_site, score_sitemap, score_url,
 )
 
@@ -212,3 +213,35 @@ def test_ambiguous_words_count_only_as_whole_segments():
     assert score_url("https://stripe.com/resources/more/italian-founders-fund") <= 0
     assert score_url("https://x.com/company/management") > 0
     assert score_url("https://x.com/research-team") > 0
+
+
+def test_hints_only_boost_people_pages():
+    # eval 2026-11-30: "security" made Cloudflare's product pages outrank author pages
+    assert score_url("https://www.cloudflare.com/solutions/security/", ["security"]) <= 0
+    assert score_url("https://www.cloudflare.com/case-studies/legato-security/", ["security"]) <= 0
+    assert score_url("https://huggingface.co/blog/llm-inference-on-edge", ["inference"]) == \
+        score_url("https://huggingface.co/blog/llm-inference-on-edge") + 2
+
+
+def test_blog_subdomains():
+    from sources.company_site import subdomain_score
+    assert subdomain_score("https://blog.cloudflare.com/") == 2
+    assert subdomain_score("https://www.cloudflare.com/") == 0
+    assert subdomain_score("https://cloudflare.com/") == 0
+    assert score_url("https://blog.cloudflare.com/") > 0                    # crawlable
+    assert score_url("https://blog.cloudflare.com/author/jane-doe/") > score_url("https://blog.cloudflare.com/some-post-title-here/")
+    assert score_url("https://www.cloudflare.com/") == 0
+
+
+def test_slug_words_dont_unlock_hints():
+    url = ("https://www.cloudflare.com/perspectives/what-service-is-best-for-production-ai-teams-"
+           "that-need-reliability-observability-security-and-cost-control-in-one-gateway/")
+    assert score_url(url, ["security"]) == score_url(url)
+    assert score_url("https://x.com/research-team", ["research"]) == score_url("https://x.com/research-team") + 2
+
+
+def test_user_content_sites_ignore_usernames():
+    assert score_url("https://huggingface.co/rc-hack-team/rc-w-a1", ["llm"]) <= 0
+    assert score_url("https://huggingface.co/Ironwood-LLM-Team/Firehouse-Cactus-1.13", ["llm"]) <= 0
+    assert score_url("https://huggingface.co/blog/llm-inference-on-edge", ["llm"]) >= 3   # /blog still counts
+    assert score_url("https://x.com/research-team") > 0                                    # normal sites unchanged

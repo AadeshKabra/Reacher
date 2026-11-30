@@ -19,16 +19,12 @@ import asyncio
 import heapq
 import html as html_lib
 import json
-import os
 import re
 import time
 import zlib
 from collections import deque
-from dataclasses import dataclass
 from urllib.parse import urldefrag, urljoin, urlparse
-from urllib.robotparser import RobotFileParser
 
-import httpx
 from bs4 import BeautifulSoup
 
 try:
@@ -37,22 +33,18 @@ except ImportError:          # optional: falls back to BeautifulSoup text
     trafilatura = None
 
 from sources.base import Found, PersonRecord, Task, TaskResult
+from sources.client import PER_HOST, Resp, Site, new_client
 
-# Honest User-Agent. Set REACHER_USER_AGENT in .env to add a project URL or contact,
-# e.g. "ReacherBot/0.1 (+https://github.com/you/reacher)". Wikidata's API policy asks for one.
-USER_AGENT = os.getenv("REACHER_USER_AGENT", "ReacherBot/0.1")
 
 BUDGET_S = 25.0              # whole task, including domain lookup
-REQUEST_TIMEOUT = 10.0
-PER_HOST = 2                 # at most 2 requests in flight to the site
-DELAY_S = 0.5                # pause after each request, inside the per-host slot
 MAX_PAGES = 8                # pages finally fetched and returned
+MIN_SCORE = 2                # a page must score this to be fetched: one weak signal
+                             # ("/blog/some-post" or "teams" inside an article slug) isn't enough
 MAX_CRAWL_PAGES = 12         # extra pages fetched only to discover links (when the sitemap is thin)
 CRAWL_DEPTH = 2
 MAX_SITEMAPS = 6             # sitemap files read per site
 MAX_SITEMAP_URLS = 20_000
 MAX_SITEMAP_BYTES = 5_000_000
-MAX_PAGE_BYTES = 2_000_000
 MAX_TEXT = 15_000            # characters of page text kept per page
 MIN_TEXT = 300               # below this, trafilatura probably dropped a name grid: use plain text
 MAIN_TEXT_ENOUGH = 2_000     # main text this long is trusted even if the plain text is longer
@@ -104,6 +96,18 @@ PATH_WORDS = {
     "about-us": 3, "who-we-are": 3, "management": 3, "directory": 3, "scientists": 3,
     "about": 2, "research": 2, "board": 2,
     "engineering": 1, "blog": 1, "company": 1, "labs": 1,
+}
+
+# Subdomains whose pages are written by, or list, a company's people.
+SUBDOMAIN_WORDS = {
+    "blog": 2, "blogs": 2, "engineering": 2, "research": 2, "labs": 1, "ai": 1,
+    "people": 5, "team": 5, "about": 2, "newsroom": 1,
+}
+
+# Sites where path segments are user or org names ("huggingface.co/rc-hack-team/model"), so a
+# "team" inside a segment means nothing. On these, only whole-segment words ("/blog") count.
+USER_CONTENT_SITES = {
+    "huggingface.co", "github.com", "gitlab.com", "medium.com", "substack.com", "dev.to", "kaggle.com",
 }
 
 # Words that point to people even inside a longer segment ("research-team", "meet-our-speakers").
@@ -160,39 +164,66 @@ def _tokens(text: str) -> list[str]:
     return [t for t in re.split(r"[^a-z0-9]+", text.lower()) if t]
 
 
+def subdomain_score(url: str) -> float:
+    """blog.cloudflare.com, research.google: the subdomain itself says the site is about people's work."""
+    labels = (urlparse(url).hostname or "").lower().split(".")
+    if len(labels) < 3 or labels[0] == "www":
+        return 0.0
+    return SUBDOMAIN_WORDS.get(labels[0], 0.0)
+
+
 def score_url(url: str, hints: list[str] | tuple = ()) -> float:
-    """How likely a URL is to list people. Above 0 means worth fetching."""
+    """How likely a URL is to list people. Above 0 means worth fetching.
+
+    Hints only add points to pages that already show a people signal (a people word in
+    the path, or a blog/research subdomain). Otherwise a hint like "security" would make
+    /solutions/security outrank real team and author pages (eval 2026-11-30, Cloudflare).
+    """
     p = urlparse(url)
     path = p.path.lower().rstrip("/")
     if _SKIP_EXT.search(path):
         return -10.0
+    host_score = subdomain_score(url)
     segs = [s for s in path.split("/") if s]
     if not segs:
-        return 0.0                                   # the homepage itself
+        return host_score                            # a homepage: only a blog/research subdomain counts
 
-    score = 0.0
+    people = host_score                              # positive signals only
+    strong = host_score > 0                          # a signal that lets hints add points
+    host = (p.hostname or "").lower()
+    user_content = any(host == d or host.endswith("." + d) for d in USER_CONTENT_SITES)
+    penalties = 0.0
     path_tokens: set[str] = set()
     for i, seg in enumerate(segs):
         toks = _tokens(seg)
         path_tokens.update(toks)
         penalty = _locale_penalty(seg) if i == 0 else None
         if penalty is not None:
-            score -= penalty                         # a regional or translated copy
+            penalties += penalty                     # a regional or translated copy
             continue
         if seg in PATH_WORDS:
-            score += PATH_WORDS[seg]
+            people += PATH_WORDS[seg]
+            strong = True
+        elif user_content:
+            pass                                     # a username like "rc-hack-team": not a team page
         else:
             word = max((PATH_WORDS.get(t, 0) for t in toks if t in TOKEN_WORDS), default=0)
             # A word inside a long slug is an article title ("building-the-executive-team"),
-            # not a team page, so it barely counts.
-            score += min(word, 1) if len(toks) >= 4 else word
+            # not a team page, so it barely counts and doesn't let hints add points.
+            if len(toks) >= 4:
+                people += min(word, 1)
+            else:
+                people += word
+                strong = strong or word > 0
         if any(t in BAD_WORDS for t in toks):
-            score -= 4
+            penalties += 4
 
-    for hint in hints:
-        for t in _tokens(hint):
-            if len(t) >= 2 and t not in _HINT_STOP and t in path_tokens:
-                score += 2
+    score = people - penalties
+    if strong:
+        for hint in hints:
+            for t in _tokens(hint):
+                if len(t) >= 2 and t not in _HINT_STOP and t in path_tokens:
+                    score += 2
 
     if p.query:
         score -= 2
@@ -383,102 +414,10 @@ def choose_text(main: str, plain: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Polite fetching
-# ---------------------------------------------------------------------------
-
-@dataclass
-class Resp:
-    url: str                  # final URL after redirects
-    status: int
-    content_type: str
-    body: bytes
-    encoding: str
-
-    @property
-    def text(self) -> str:
-        return self.body.decode(self.encoding or "utf-8", errors="replace")
-
-    @property
-    def is_html(self) -> bool:
-        return not self.content_type or "html" in self.content_type
-
-
-class _Site:
-    """One task's HTTP state: client, per-host limit, robots.txt cache, deadline, report lists."""
-
-    def __init__(self, client: httpx.AsyncClient, deadline: float, result: TaskResult):
-        self.client = client
-        self.deadline = deadline
-        self.result = result
-        self.slots: dict[str, asyncio.Semaphore] = {}
-        self.robots: dict[str, RobotFileParser] = {}
-        self.robots_lock = asyncio.Lock()
-
-    def time_left(self) -> float:
-        return self.deadline - time.monotonic()
-
-    async def robots_for(self, url: str) -> RobotFileParser:
-        p = urlparse(url)
-        origin = f"{p.scheme}://{p.netloc}".lower()
-        async with self.robots_lock:
-            if origin not in self.robots:
-                rp = RobotFileParser()
-                r = await self.get(origin + "/robots.txt", check_robots=False, max_bytes=500_000)
-                if r is None or r.status >= 500 or r.status in (401, 403):
-                    rp.disallow_all = True           # unreachable or refused: don't crawl
-                elif r.status >= 400:
-                    rp.allow_all = True              # no robots.txt: everything allowed
-                else:
-                    rp.parse(r.text.splitlines())
-                rp.modified()                        # can_fetch() says no until this is set
-                self.robots[origin] = rp
-            return self.robots[origin]
-
-    async def allowed(self, url: str) -> bool:
-        rp = await self.robots_for(url)
-        if rp.can_fetch(USER_AGENT, url):
-            return True
-        self.result.skipped.append(url)
-        return False
-
-    async def get(self, url: str, *, check_robots: bool = True, params: dict | None = None,
-                  max_bytes: int = MAX_PAGE_BYTES) -> Resp | None:
-        """GET with robots.txt, a per-host limit, a pause, a size cap and the task deadline.
-
-        Returns None when skipped, out of time or on a network error.
-        """
-        if self.time_left() < 1:
-            return None
-        if check_robots and not await self.allowed(url):
-            return None
-        host = (urlparse(url).hostname or "").lower()
-        slot = self.slots.setdefault(host, asyncio.Semaphore(PER_HOST))
-        async with slot:
-            try:
-                timeout = max(1.0, min(REQUEST_TIMEOUT, self.time_left()))
-                async with self.client.stream("GET", url, params=params, timeout=timeout) as r:
-                    chunks, size = [], 0
-                    async for chunk in r.aiter_bytes():
-                        chunks.append(chunk)
-                        size += len(chunk)
-                        if size > max_bytes:
-                            break
-                    return Resp(
-                        url=str(r.url), status=r.status_code,
-                        content_type=r.headers.get("content-type", "").lower(),
-                        body=b"".join(chunks), encoding=r.charset_encoding or "utf-8",
-                    )
-            except (httpx.HTTPError, UnicodeError):
-                return None
-            finally:
-                await asyncio.sleep(DELAY_S)
-
-
-# ---------------------------------------------------------------------------
 # Steps that need the network
 # ---------------------------------------------------------------------------
 
-async def _wikidata_domain(site: _Site, name: str) -> str | None:
+async def _wikidata_domain(site: Site, name: str) -> str | None:
     """Official website (property P856) of the best Wikidata match for a company name.
 
     This is an API made for programs, so its usage policy applies rather than robots.txt.
@@ -514,7 +453,7 @@ async def _wikidata_domain(site: _Site, name: str) -> str | None:
     return None
 
 
-async def resolve_domain(site: _Site, target: str) -> str | None:
+async def resolve_domain(site: Site, target: str) -> str | None:
     domain = as_domain(target)
     if domain:
         return domain
@@ -535,7 +474,7 @@ async def resolve_domain(site: _Site, target: str) -> str | None:
     return None
 
 
-async def sitemap_urls(site: _Site, base: str) -> list[str]:
+async def sitemap_urls(site: Site, base: str) -> list[str]:
     rp = await site.robots_for(base + "/")
     queue = deque(rp.site_maps() or [base + "/sitemap.xml", base + "/sitemap_index.xml"])
     seen: set[str] = set()
@@ -558,7 +497,7 @@ async def sitemap_urls(site: _Site, base: str) -> list[str]:
     return urls[:MAX_SITEMAP_URLS]
 
 
-async def crawl(site: _Site, start: list[str], domain: str, hints: list[str],
+async def crawl(site: Site, start: list[str], domain: str, hints: list[str],
                 pages: dict[str, Resp]) -> list[str]:
     """Best-first crawl: always open the most promising link next. Returns every link seen.
 
@@ -591,7 +530,7 @@ async def crawl(site: _Site, start: list[str], domain: str, hints: list[str],
     return links
 
 
-async def _run(site: _Site, task: Task, result: TaskResult) -> None:
+async def _run(site: Site, task: Task, result: TaskResult) -> None:
     domain = await resolve_domain(site, task.target)
     if not domain:
         result.error = "DomainNotFound"
@@ -621,7 +560,7 @@ async def _run(site: _Site, task: Task, result: TaskResult) -> None:
     candidates += [u for u in await sitemap_urls(site, base) if same_site(u, domain)]
 
     pages: dict[str, Resp] = {}
-    good = {canonical(u) for u in candidates if score_url(u, hints) > 0}
+    good = {canonical(u) for u in candidates if score_url(u, hints) >= MIN_SCORE}
     if len(good) < MAX_PAGES:
         candidates = await crawl(site, candidates, domain, hints, pages)
 
@@ -630,7 +569,7 @@ async def _run(site: _Site, task: Task, result: TaskResult) -> None:
     for u in candidates:
         s = score_url(u, hints)
         key = locale_free_key(u)
-        if s > 0 and (key not in best or s > best[key][0]):
+        if s >= MIN_SCORE and (key not in best or s > best[key][0]):
             best[key] = (s, u)
     chosen = sorted(best.items(), key=lambda kv: kv[1][0], reverse=True)[:MAX_PAGES]
 
@@ -663,11 +602,8 @@ async def run(task: Task, budget_s: float = BUDGET_S) -> TaskResult:
     start = time.monotonic()
     result = TaskResult(task=task)
     try:
-        async with httpx.AsyncClient(
-            headers={"User-Agent": USER_AGENT, "Accept-Language": "en"},
-            follow_redirects=True,
-        ) as client:
-            site = _Site(client, start + budget_s, result)
+        async with new_client() as client:
+            site = Site(client, start + budget_s, result)
             await asyncio.wait_for(_run(site, task, result), timeout=budget_s + 5)
     except Exception as e:                            # error type only: no page or user text in logs
         result.error = type(e).__name__
