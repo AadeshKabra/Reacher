@@ -201,9 +201,19 @@
                                             <h3 class="lead-name" :title="lead.name || 'Unnamed contact'">{{ lead.name
                                                 || 'Unnamed contact' }}</h3>
                                             <p class="lead-title" v-if="lead.title"
-                                                :title="lead.title">{{ lead.title }}</p>
+                                                :title="lead.title_confirmed === false
+                                                    ? lead.title + ' (not stated on the source page)'
+                                                    : lead.title">{{ lead.title }}<span
+                                                    v-if="lead.title_confirmed === false"
+                                                    class="lead-unconfirmed"> · unconfirmed</span></p>
                                             <p class="lead-company" v-if="lead.company"
                                                 :title="lead.company">{{ lead.company }}</p>
+                                            <ul class="lead-tags" v-if="lead.match_tags && lead.match_tags.length"
+                                                aria-label="Why this matches you">
+                                                <li v-for="tag in lead.match_tags" :key="tag.kind + tag.label"
+                                                    class="lead-tag" :class="'tag-' + tag.kind"
+                                                    :title="tagReason(tag)">{{ tag.label }}</li>
+                                            </ul>
                                         </div>
                                     </header>
                                     <div class="lead-why" v-if="lead.relevance">
@@ -379,6 +389,20 @@ function extractLeads(rawText, rawLeads) {
         }
     }
     return { text, leads };
+}
+
+// Match tags come from ranking.py: each one was found on the lead's source page.
+const TAG_REASONS = {
+    school: 'Shared school: on their source page',
+    company: 'A company you worked at: on their source page',
+    role: 'One of your target roles',
+    location: 'One of your locations',
+    skill: 'One of your skills: on their source page',
+    topic: 'One of your interests: on their source page',
+};
+
+function tagReason(tag) {
+    return TAG_REASONS[tag?.kind] || 'Matches your résumé';
 }
 
 function leadInitials(name) {
@@ -1797,6 +1821,41 @@ main::-webkit-scrollbar-button {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* Match tags from ranking.py. Warm paths (shared school or company) stand out; the rest stay quiet. */
+.message .lead-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.message .lead-tag {
+    font-size: 0.72rem;
+    line-height: 1.5;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--chip-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.message .lead-tag.tag-school,
+.message .lead-tag.tag-company {
+    background: var(--green-light);
+    color: var(--green);
+    border-color: transparent;
+    font-weight: 600;
+}
+
+/* verify.py couldn't find this title on the source page: the LLM described the role instead */
+.message .lead-unconfirmed {
+    color: var(--text-secondary);
+    font-style: italic;
 }
 
 .message .lead-company {

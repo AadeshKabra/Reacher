@@ -83,6 +83,15 @@ TASK KINDS:
 - job_board: reads the company's public job board (Greenhouse, Lever or Ashby): open roles,
   teams, locations, sometimes who a role reports to. target = company name ("Stripe").
   Use it to see which teams are hiring, and for COMPANY queries about who is hiring.
+- openalex: searches OpenAlex, the open database of research papers, for RESEARCHERS who published
+  with the company, with their affiliation history by year. target = company or university name
+  ("NVIDIA"). hints = research topics ("LLM inference") or ONE school ("University of Maryland").
+  With a school hint it finds alumni: people whose history has the school, then the company.
+  Best source for researchers and for alumni / warm-path queries.
+- github_org: reads the company's GitHub org: top contributors to its repos matching the hints, with
+  their profiles (company, location, bio). target = the GitHub org login ("NVIDIA", "huggingface",
+  "facebookresearch", "cloudflare"). hints = technical topics ("llm inference", "pytorch").
+  Best source for ENGINEERS who build things.
 - web_query: one general web search, as a LAST RESORT. target = plain search words (no URLs,
   no "site:linkedin.com"). Often unavailable, so never rely on it alone. At most 1 per plan.
 
@@ -90,6 +99,11 @@ RULES:
 - The user query is the primary intent — never ignore it in favor of the profile.
 - PERSON queries:
   - Give each named company a company_site task (and job_board when roles or hiring matter).
+  - ENGINEERS (software, ML, infra): add a github_org task with the role's technology as hints.
+  - RESEARCHERS or scientists: add an openalex task with the research topic as hints.
+  - ALUMNI or a shared school (the query or the profile names a school, e.g. "from UMD"): add an
+    openalex task with that school as the only hint. It is the only source that knows schools.
+  - Stay within 5 tasks: drop job_board and web_query first when you need room.
   - Engineering and research blogs are the best place to find ENGINEERS by name: their posts name
     the authors. If the company has one on its own host, add a company_site task for that host as
     target, e.g. "blog.cloudflare.com", "engineering.fb.com", "developer.nvidia.com",
@@ -115,8 +129,9 @@ RULES:
 EXAMPLE
 Query: "ML engineers at Nvidia who went to UMD"
 {{"mode": "PERSON", "tasks": [
-  {{"kind": "company_site", "target": "nvidia.com", "goal": "research and team pages listing ML engineers", "hints": ["machine learning", "research"]}},
-  {{"kind": "job_board", "target": "Nvidia", "goal": "which ML teams are hiring and where", "hints": ["machine learning"]}},
+  {{"kind": "openalex", "target": "NVIDIA", "goal": "UMD alumni now publishing at NVIDIA", "hints": ["University of Maryland"]}},
+  {{"kind": "github_org", "target": "NVIDIA", "goal": "engineers on NVIDIA's ML repos", "hints": ["machine learning"]}},
+  {{"kind": "company_site", "target": "developer.nvidia.com", "goal": "engineering blog authors on ML", "hints": ["machine learning"]}},
   {{"kind": "web_query", "target": "Nvidia machine learning engineer University of Maryland", "goal": "UMD alumni at Nvidia", "hints": []}}
 ]}}
 
@@ -124,7 +139,7 @@ Respond with ONLY valid JSON, no markdown:
 {{
   "mode": "PERSON" | "COMPANY" | "GENERAL",
   "tasks": [
-    {{"kind": "company_site" | "job_board" | "web_query", "target": "...", "goal": "...", "hints": ["..."]}}
+    {{"kind": "company_site" | "job_board" | "openalex" | "github_org" | "web_query", "target": "...", "goal": "...", "hints": ["..."]}}
   ]
 }}
 
@@ -174,6 +189,7 @@ IMPORTANT:
 - If the data doesn't contain specific people, say "No specific individuals found"
   and suggest better search strategies
 - Do NOT recommend visiting LinkedIn or career pages — that's not actionable
+{evidence_rules}
 
 User Query: {query}
 
@@ -199,12 +215,21 @@ Respond with ONLY valid JSON, no markdown:
       "company": "Company Name",
       "email": "email if found, otherwise null",
       "source_url": "where_you_found_them",
-      "relevance": "Why this person is a good fit based on the user's background and the query"
+      "relevance": "Why this person is a good fit based on the user's background and the query",
+      "evidence": "a short exact quote from that page showing the name"
     }}
   ],
   "suggestions": "A brief summary of what relevant was found"
 }}
 """
+
+
+EVIDENCE_RULES = """- source_url: copy it exactly from one of the "--- From: <url> ---" lines above. Never a URL
+  you remember or build yourself. Pages titled "snippets only" were never read: don't cite them.
+- evidence: copy 5-25 words EXACTLY as they appear on that page, including the name. Don't paraphrase.
+  verify.py checks it against the page; a lead whose name isn't on its page is dropped.
+- title: the job title as written on the page. If the page states none, describe the role briefly
+  (e.g. "Blog author, application security"); Reacher marks such titles as unconfirmed."""
 
 
 SYNTH_MEMORY_RULES = """- Follow USER MEMORY: never include, recommend, or name in the summary anything it excludes.
@@ -230,6 +255,7 @@ async def synthesize_results(query, scraped_pages: list, resume_text="", prompt=
           resume=resume_text if resume_text else "No resume provided",
           memory=memory or "No memory yet",
           memory_rules=SYNTH_MEMORY_RULES if memory and memory != "No memory yet" else "",
+          evidence_rules=EVIDENCE_RULES,
       ),
       schema=SynthesisResponse,
   )
@@ -280,6 +306,9 @@ IMPORTANT:
 - Only include REAL companies found in the data — do NOT make up companies
 - If nothing relevant was found, return an empty list and suggest better searches in "summary"
 - Rank companies that fit the user's skills and interests higher
+- source_url: copy it exactly from one of the "--- From: <url> ---" lines above. Never a URL
+  you remember or build yourself. Pages titled "snippets only" were never read: don't cite them.
+- evidence: copy 5-25 words EXACTLY as they appear on that page, including the company name.
 {memory_rules}
 
 User Query: {query}
@@ -298,7 +327,8 @@ Respond with ONLY valid JSON, no markdown:
       "email": null,
       "source_url": "company website or where you found it",
       "relevance": "Why this company fits the user's background and the query",
-      "domain": "the company's own website domain, like nvidia.com, or null if unsure"
+      "domain": "the company's own website domain, like nvidia.com, or null if unsure",
+      "evidence": "a short exact quote from that page showing the company name"
     }}
   ],
   "summary": "A brief summary of what was found"

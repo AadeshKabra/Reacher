@@ -32,7 +32,8 @@ def test_parse_tasks_caps_count():
 
 
 def test_unbuilt_kind_reports_instead_of_raising():
-    results = asyncio.run(run_tasks([Task(kind="openalex", target="NVIDIA")]))
+    # Every planner kind has a module now; build a task with an unknown kind directly.
+    results = asyncio.run(run_tasks([Task.model_construct(kind="crunchbase", target="NVIDIA", goal="", hints=[])]))
     assert len(results) == 1 and results[0].error == "SourceNotBuilt" and results[0].found == []
 
 

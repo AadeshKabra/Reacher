@@ -17,7 +17,7 @@ __all__ = ["Found", "PersonRecord", "SourceFn", "Task", "TaskKind", "TaskResult"
 MAX_TASKS = 5
 
 # Task kinds that have a source module. The planner prompt only offers these.
-BUILT_KINDS = ("company_site", "job_board", "web_query")
+BUILT_KINDS = ("company_site", "job_board", "web_query", "openalex", "github_org")
 
 
 def _source(kind: str) -> SourceFn | None:
@@ -29,6 +29,10 @@ def _source(kind: str) -> SourceFn | None:
         from sources.job_board import run
     elif kind == "web_query":
         from sources.web import run
+    elif kind == "openalex":
+        from sources.openalex import run
+    elif kind == "github_org":
+        from sources.github import run
     else:
         return None
     return run

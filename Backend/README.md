@@ -9,10 +9,10 @@ This README holds the **development plan for improving search results**, so the 
 | Phase | What | Status |
 |---|---|---|
 | 0 | Eval harness and baseline | **Done.** Harness in `eval/`; baseline = `eval/results/20261124-203206-rejudged.json` (see "Phase 0 baseline" below) |
-| 1 | In-house source layer: planner-orchestrated tasks, direct sources, own crawler, real page content | **Wired up 2026-11-29.** The planner returns tasks; `company_site`, `job_board` and `web_query` run them; the synthesizer reads their pages (`REACHER_PIPELINE=legacy` keeps the old path). Next: eval run vs baseline |
+| 1 | In-house source layer: planner-orchestrated tasks, direct sources, own crawler, real page content | **Done.** Sources: `company_site`, `job_board`, `web_query`, `openalex`, `github_org` (last two added 2026-11-30). Open: Workday/Workable boards, page cache, duplicate tasks |
 | 1b | LLM provider switch (`llm_invoke`, Groq gpt-oss-120b for deployment) | Not started. Do before Phase 2 |
-| 2 | Grounded extraction and verification | Not started |
-| 3 | Transparent ranking | Not started |
+| 2 | Grounded extraction and verification | **Done 2026-11-30.** `verify.py` checks every lead against the fetched pages (sources path); evidence quotes; unconfirmed titles shown in the UI. Not yet measured with the eval |
+| 3 | Transparent ranking | **Done 2026-11-30.** `ranking.py`: grounded match tags (school, past company, role, location, skills) from the text around each name on its source pages, score in code, tags on lead cards. Not yet eval-measured |
 | 3.5 | Encrypt sensitive fields | **Partly done.** `crypto_store.py` encrypts memory facts; `resume_text` and chat `content` are still plain |
 | 4 | User memory | **Mostly done.** Facts, panel, `/memory` endpoints, planner/synthesizer context, exclusion filter. Left: chat-turn history, `seen_leads`, 👍 / not relevant |
 | 5 | Speed and robustness | **Started.** Classifier merged into planner (`route_and_plan`), memory call gated, default model Sonnet 5.5 |
@@ -237,8 +237,9 @@ async def run_tasks(tasks: list[Task], budget_s: float = 25) -> list[Found]: ...
    - Finds the board from links on the company's own careers page, else by guessing the token from the name (Greenhouse confirms the company name; Lever and Ashby guesses are flagged in the summary). Public posting APIs, so robots.txt doesn't apply; responses can be large (Ashby: 14.7 MB for OpenAI), so `MAX_API_BYTES` is 25 MB.
    - Returns one summary record (roles, teams, locations, matches for the hints) plus up to 15 matching jobs, with a "Reporting line" when the description says who the role reports to (about 7% of OpenAI's postings, none of Palantir's).
    - Live 2026-11-28: Stripe (Greenhouse, 771 roles), Palantir (Lever, 305), OpenAI (Ashby, 876), 5-8 s each. **Not covered:** Workable, Workday, SmartRecruiters and in-house boards (Hugging Face: no board found).
-4. **[You] GitHub** (`sources/github.py`): an org's public members and the top contributors of its most-starred repos matching the hints. The REST API allows 60 requests an hour without a token; an optional free personal token in `.env` raises that.
-5. **[Claude] OpenAlex** (`sources/openalex.py`): authors affiliated with a company institution, filtered by topic, with past affiliations (warm paths via school). Check OpenAlex's current access rules when building it; set a project contact address in `.env` if they ask for one.
+4. **GitHub** (`sources/github.py`). **Done 2026-11-30.** Org (login, else org search) → its most-starred repos matching the hints (broadening if none) → top contributors of 2 repos → profiles. Filters bots and automation accounts registered as users (TensorRT-LLM's top 2 are `trtllm-agent` and `tensorrt-cicd`) and profiles without a real name. People whose company field or bio names the org come first. 60 requests/hour without a token (a task needs ~12); optional `GITHUB_TOKEN` in `.env` gives 5,000. Try: `.\venv\Scripts\python.exe -m sources.github NVIDIA "llm inference"`.
+5. **OpenAlex** (`sources/openalex.py`). **Done 2026-11-30.** Resolves the company and an optional school to OpenAlex institutions (a campus name must match exactly). With a school hint: authors with both in their history, true alumni first (school years end before company years: "before"; overlapping years are labeled a likely joint appointment or co-authorship). With topic hints: recent company papers on the topic, authors ranked by papers. Someone counts as at the company only if they published with it in the last 3 years ("last known institution" is noisy). The searched school is listed first in the text so verification and the UMD tag see it. Shared free daily budget per network without a key; optional `OPENALEX_API_KEY`. Try: `.\venv\Scripts\python.exe -m sources.openalex NVIDIA "University of Maryland"`.
+   - Live 2026-11-30, "SWE engineers from UMD College Park at Meta" with the UMD profile: 7 of 8 leads are Meta researchers with UMD in their history (UMD tag), from OpenAlex; before, this query had no verified UMD link.
 6. **Web query, last resort** (`sources/web.py`). **Done 2026-11-29.** `html.duckduckgo.com` only (its robots.txt allows crawling): one search, then the top 3 result pages are fetched and read; LinkedIn, data brokers and social sites are never fetched; snippets of unread results are passed on, labeled as unread (`Found.fetched=False`). HTTP 202 is DuckDuckGo's rate limit and is reported as blocked. **Still blocked from the dev machine on 2026-11-29**, so the planner names likely companies itself for queries that name none.
 7. **[Pair] Own index** (`sources/index.py`): a Mongo `people_index` of every verified lead (Phase 2) with its sources and `seen_at`, and a `page_cache` of fetched pages (TTL about 24 hours). It's checked first for every task. Over time this is Reacher's own search engine.
 
@@ -320,6 +321,17 @@ Per query: Hugging Face 5/6 useful (blog authors); Nvidia 6 real researchers but
 
 ## Phase 2: Grounded extraction and verification
 
+**Done 2026-11-30** (`verify.py`, tests in `eval/test_verify.py`). Runs after synthesis on the sources path (`pipeline._verified`); the legacy path is left as it was, for comparison.
+
+- A lead is kept only if its name appears on a page Reacher fetched: as a phrase, or first and last name within 3 words ("Doe, Jane", "Jane Q. Doe"). If the cited `source_url` doesn't show the name but another fetched page does, the lead is pointed there ("repaired"). Search snippets and blocked pages never count.
+- `email` is kept only if it's literally on that page. `evidence` (the LLM's quote) is kept only if it's on the page and names the lead.
+- `title_confirmed` is False when the page doesn't state the title (e.g. blog author pages); the lead card shows "· unconfirmed". Company leads skip this check.
+- Duplicates (same name and company) are merged, with all their `sources`.
+- The answer gets a `verification` summary (kept, dropped, repaired, emails_removed, titles_unconfirmed, merged), and the log prints the counts, never names.
+- Live 2026-11-30, Cloudflare blog query: 4 kept, 0 dropped, 4 titles correctly marked unconfirmed (author pages state no titles).
+- **Not done yet:** reading real titles from author bio pages; measuring the effect with the eval.
+
+
 - **[Pair]** Extraction prompt and schema (`planner.py` synthesizer, `Lead` in `llm_provider.py`): each lead gets an `evidence` quote, and `source_url` must be one of the provided URLs.
 - **[You]** `verify.py`, plain code with no LLM:
   - Normalize names (case, accents, middle initials) and check that the name appears in the cached page text.
@@ -329,6 +341,15 @@ Per query: Hugging Face 5/6 useful (blog authors); Nvidia 6 real researchers but
 - Re-run the eval. Grounding should be close to 100%.
 
 ## Phase 3: Transparent ranking
+
+**Done 2026-11-30** (`ranking.py`, tests in `eval/test_ranking.py`). Runs after `verify.py` in `pipeline._finalize`.
+
+- **Tags are grounded:** they come only from the words around the lead's name on its fetched source pages (60 words each side, so a directory page doesn't give one person's bio to everyone) and from a title `verify.py` confirmed. The LLM's `relevance` text is never used.
+- **Score** = school 3, past company 2, target role 2, location 1, skills/keywords 1 each (max 3), + 0.5 each for a confirmed title, an evidence quote, more than one source, + up to 2 for the LLM's own order (a tie-breaker that keeps its reading of the query).
+- **Lessons from live runs:** a company only counts with employer phrasing ("at Amazon", "ex-Amazon", "previously Amazon") or as the current employer; "AWS Inferentia ... Amazon" in a blog post is a product. Industries ("Artificial Intelligence") only tag company leads. Ambiguous skills ("C++" becomes "c", "Go") are skipped. A topic already covered by a role tag isn't repeated.
+- **UI:** tags on each card; shared school and company (warm paths) are highlighted, with a tooltip saying where the tag came from.
+- **Limit:** blog and team pages rarely mention schools or past employers, so warm-path tags will stay rare until a source provides that history (OpenAlex affiliations, GitHub profiles). The planned "why" written only for the top results is not done; the synthesizer still writes `relevance` for every lead.
+
 
 - **[Pair]** `ranking.py`, with features computed in code from the lead, its evidence, `resume_profile` and memory:
   - Shared school, shared past company, overlapping skills and keywords, match with target roles, location.

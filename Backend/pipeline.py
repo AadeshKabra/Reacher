@@ -6,6 +6,7 @@ Two paths, chosen with REACHER_PIPELINE in .env:
 - "legacy": the old path. The planner writes DuckDuckGo URLs and scraper.py fetches them.
   Kept so the eval can compare both (`$env:REACHER_PIPELINE = "legacy"`).
 """
+import json
 import os
 
 from browser_use import Browser
@@ -19,6 +20,8 @@ from planner import (
 from scraper import ScrapedPage, scrape_multiple, scrape_with_follow
 from sources import Task, TaskResult, run_tasks
 from sources.web import SEARCH_URL
+from ranking import rank_leads
+from verify import verify_result
 
 PIPELINE = os.getenv("REACHER_PIPELINE", "sources").strip().lower()
 
@@ -100,7 +103,28 @@ async def find_leads(query, llm, resume_text="", resume_profile=None, memory="",
         return await _legacy_find_leads(query, llm, resume_text, resume_profile, memory)
     tasks = plan or await plan_tasks(query, resume_profile, memory)
     pages = await collect_pages(tasks)
-    return await synthesize_results(query, pages, resume_text, memory=memory)
+    raw = await synthesize_results(query, pages, resume_text, memory=memory)
+    return _finalize(raw, pages, resume_profile, check_titles=True)
+
+
+def _finalize(raw: str, pages, resume_profile, check_titles: bool) -> str:
+    """Phase 2 then Phase 3: keep only leads backed by a fetched page (verify.py), then rank
+    them against the résumé with grounded match tags (ranking.py). Logs counts, never names."""
+    out = verify_result(raw, pages, check_titles=check_titles)
+    try:
+        data = json.loads(out)
+    except (TypeError, ValueError):
+        return out
+    if not isinstance(data, dict):
+        return out
+    report = data.get("verification")
+    if report:
+        print("INFO: verify: " + ", ".join(f"{k} {v}" for k, v in report.items()))
+    profile = resume_profile.model_dump() if hasattr(resume_profile, "model_dump") else resume_profile
+    data["leads"] = rank_leads(data.get("leads") or [], pages, profile, companies=not check_titles)
+    tagged = sum(1 for lead in data["leads"] if lead.get("match_tags"))
+    print(f"INFO: rank: {len(data['leads'])} leads, {tagged} with match tags")
+    return json.dumps(data)
 
 
 async def find_companies(query, llm, resume_text="", resume_profile=None, memory="", plan=None):
@@ -108,7 +132,8 @@ async def find_companies(query, llm, resume_text="", resume_profile=None, memory
         return await _legacy_find_companies(query, llm, resume_text, resume_profile, memory)
     tasks = plan or await plan_tasks(query, resume_profile, memory)
     pages = await collect_pages(tasks)
-    return await synthesize_results(query, pages, resume_text, COMPANY_SYNTHESIZER_PROMPT, memory=memory)
+    raw = await synthesize_results(query, pages, resume_text, COMPANY_SYNTHESIZER_PROMPT, memory=memory)
+    return _finalize(raw, pages, resume_profile, check_titles=False)
 
 
 # ---------------------------------------------------------------------------

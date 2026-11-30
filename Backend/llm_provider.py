@@ -72,6 +72,7 @@ class Lead(BaseModel):
     source_url: str
     relevance: str
     domain: Optional[str] = None   # company's own website domain, e.g. "nvidia.com"; used for its logo
+    evidence: str = ""             # short quote copied from the source page; checked by verify.py
 
 class SynthesisResponse(BaseModel):
     leads: list[Lead]
