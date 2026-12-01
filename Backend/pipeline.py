@@ -1,4 +1,4 @@
-"""PERSON and COMPANY search: plan → run sources → synthesize.
+"""PERSON and COMPANY search: plan → run sources (→ one follow-up round, followup.py) → synthesize.
 
 Two paths, chosen with REACHER_PIPELINE in .env:
 - "sources" (default): the planner returns tasks, Reacher's own source modules run them
@@ -8,11 +8,14 @@ Two paths, chosen with REACHER_PIPELINE in .env:
 """
 import json
 import os
+import time
 
 from browser_use import Browser
 from browser_use.agent.service import Agent
 from browser_use.browser.browser import BrowserConfig
 
+import employer
+import followup
 from llm_provider import LLMUnavailableError
 from planner import (
     COMPANY_PLANNER_PROMPT, COMPANY_SYNTHESIZER_PROMPT, generate_plan, route_and_plan, synthesize_results,
@@ -24,6 +27,8 @@ from ranking import rank_leads
 from verify import verify_result
 
 PIPELINE = os.getenv("REACHER_PIPELINE", "sources").strip().lower()
+FOLLOWUP = os.getenv("REACHER_FOLLOWUP", "1").strip().lower() not in ("0", "false", "off", "no")
+EMPLOYER_CHECK = os.getenv("REACHER_EMPLOYER_CHECK", "1").strip().lower() not in ("0", "false", "off", "no")
 
 
 # ---------------------------------------------------------------------------
@@ -77,12 +82,124 @@ def log_line(result: TaskResult) -> str:
     return line if result.ok else f"{line} (error: {result.error})"
 
 
-async def collect_pages(tasks: list[Task]) -> list[ScrapedPage]:
-    """Run the tasks and return pages. The eval wraps this function to see what was fetched."""
+async def gather_results(tasks: list[Task], query: str = "", mode: str = "PERSON",
+                         memory: str = "", info: dict | None = None,
+                         allow_followup: bool = True) -> list[TaskResult]:
+    """E2: run round 1, check it in code, and run one follow-up round only when it came up short.
+
+    info, if given, receives {"results": [...], "rounds": 1 or 2} so the caller can tell
+    whether the one follow-up round is already used.
+    Never fails because of the follow-up: any error there keeps round 1's results.
+    Set REACHER_FOLLOWUP=0 to turn round 2 off (e.g. to compare in the eval).
+    """
+    info = {} if info is None else info
+    start = time.monotonic()
     results = await run_tasks(tasks)
+    info.update(results=results, rounds=1, round1=len(results))
     for result in results:
         print(f"INFO: {log_line(result)}")
-    return results_to_pages(results)
+    if not (FOLLOWUP and allow_followup):
+        return results
+
+    check = followup.assess(results)
+    print(f"INFO: assess: {check.log()}")
+    if check.enough:
+        return results
+    if time.monotonic() - start > followup.ROUND2_DEADLINE_S:
+        print("INFO: follow-up skipped: round 1 used the time budget")
+        return results
+
+    try:
+        new_tasks, how = await followup.plan_followup(query, mode, results, memory)
+    except Exception as e:        # incl. LLMUnavailableError: the synthesizer will report that one
+        print(f"WARNING: follow-up planning failed ({type(e).__name__}); keeping round 1")
+        return results
+    print(f"INFO: follow-up: {len(new_tasks)} task(s) from {how}"
+          + (f" ({', '.join(t.kind for t in new_tasks)})" if new_tasks else ""))
+    if not new_tasks:
+        return results
+
+    more = await run_tasks(new_tasks)
+    for result in more:
+        print(f"INFO: round 2 {log_line(result)}")
+    info.update(results=results + more, rounds=2)
+    return results + more
+
+
+async def collect_pages(tasks: list[Task], query: str = "", mode: str = "PERSON",
+                        memory: str = "", info: dict | None = None,
+                        allow_followup: bool = True) -> list[ScrapedPage]:
+    """Run the tasks (one or two rounds) and return pages. The eval wraps this function."""
+    return results_to_pages(await gather_results(tasks, query, mode, memory, info, allow_followup))
+
+
+def _lead_count(raw: str) -> int | None:
+    """Leads in a finalized result, or None if it isn't the usual JSON."""
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    leads = data.get("leads") if isinstance(data, dict) else None
+    return len(leads) if isinstance(leads, list) else None
+
+
+def _merge_pages(first: list[ScrapedPage], second: list[ScrapedPage]) -> list[ScrapedPage]:
+    """Pages from both rounds, one per URL; a page that was read beats one that failed."""
+    merged: dict[str, ScrapedPage] = {}
+    for page in [*first, *second]:
+        old = merged.get(page.url)
+        if old is None or (page.success and not old.success):
+            merged[page.url] = page
+        elif page.success and old.success and page.url == SEARCH_URL:
+            old.text = f"{old.text}\n{page.text}".strip()      # snippets from both rounds
+    return list(merged.values())
+
+
+async def search(query: str, tasks: list[Task], mode: str, resume_text: str, resume_profile,
+                 memory: str, prompt: str | None) -> str:
+    """Sources → synthesize → verify → rank, with E2's two follow-up triggers:
+
+    1. assess() says round 1 is thin       → round 2 before synthesis (in gather_results)
+    2. verify keeps 0 leads (round 2 unused) → round 2 now, then synthesize once more
+
+    Either way there is at most one follow-up round per query.
+    People queries that name a company also get the employer check (employer.py) after verify,
+    so its drops can fire trigger 2.
+    """
+    check_titles = mode != "COMPANY"
+    start = time.monotonic()
+    info: dict = {}
+    pages = await collect_pages(tasks, query, mode, memory, info=info)
+    results = info.get("results", [])
+    rule = _employer_rule(query, mode, tasks, results, info.get("round1", len(results)))
+    raw = await synthesize_results(query, pages, resume_text, prompt, memory=memory)
+    out = _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule)
+
+    if not FOLLOWUP or _lead_count(out) != 0 or info.get("rounds", 1) >= 2:
+        return out
+    if time.monotonic() - start > followup.RETRY_DEADLINE_S:
+        print("INFO: zero-lead follow-up skipped: search used the time budget")
+        return out
+    print("INFO: 0 leads after verify -> follow up")
+    try:
+        new_tasks, how = await followup.plan_followup(
+            query, mode, info.get("results", []), memory, reason=followup.REASON_NO_LEADS)
+        print(f"INFO: follow-up: {len(new_tasks)} task(s) from {how}"
+              + (f" ({', '.join(t.kind for t in new_tasks)})" if new_tasks else ""))
+        if not new_tasks:
+            return out
+        retry_info: dict = {}
+        new_pages = await collect_pages(new_tasks, query, mode, memory, info=retry_info, allow_followup=False)
+        if not any(p.success for p in new_pages):
+            return out                                  # nothing new to read: skip the LLM call
+        pages = _merge_pages(pages, new_pages)
+        results = results + retry_info.get("results", [])
+        rule = _employer_rule(query, mode, tasks, results, info.get("round1", 0))
+        raw = await synthesize_results(query, pages, resume_text, prompt, memory=memory)
+        return _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule)
+    except Exception as e:      # incl. LLMUnavailableError: the first answer (0 leads) still stands
+        print(f"WARNING: zero-lead follow-up failed ({type(e).__name__}); keeping the first answer")
+        return out
 
 
 async def plan_tasks(query, resume_profile=None, memory="") -> list[Task]:
@@ -102,14 +219,24 @@ async def find_leads(query, llm, resume_text="", resume_profile=None, memory="",
     if PIPELINE == "legacy":
         return await _legacy_find_leads(query, llm, resume_text, resume_profile, memory)
     tasks = plan or await plan_tasks(query, resume_profile, memory)
-    pages = await collect_pages(tasks)
-    raw = await synthesize_results(query, pages, resume_text, memory=memory)
-    return _finalize(raw, pages, resume_profile, check_titles=True)
+    return await search(query, tasks, "PERSON", resume_text, resume_profile, memory, None)
 
 
-def _finalize(raw: str, pages, resume_profile, check_titles: bool) -> str:
-    """Phase 2 then Phase 3: keep only leads backed by a fetched page (verify.py), then rank
-    them against the résumé with grounded match tags (ranking.py). Logs counts, never names."""
+def _employer_rule(query: str, mode: str, tasks, results, trusted: int):
+    """(company keys, own-site hosts) when a people query names a company, else None."""
+    if not EMPLOYER_CHECK or mode != "PERSON":
+        return None
+    keys = employer.named_companies(query, [*tasks, *(r.task for r in results)])
+    if not keys:
+        return None
+    return keys, employer.own_hosts(results, keys, trusted)
+
+
+def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule=None) -> str:
+    """Phase 2, the employer check, then Phase 3: keep only leads backed by a fetched page
+    (verify.py), drop people with no evidence they work at the company the query names
+    (employer.py), then rank them against the résumé with grounded match tags (ranking.py).
+    Logs counts, never names."""
     out = verify_result(raw, pages, check_titles=check_titles)
     try:
         data = json.loads(out)
@@ -120,6 +247,12 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool) -> str:
     report = data.get("verification")
     if report:
         print("INFO: verify: " + ", ".join(f"{k} {v}" for k, v in report.items()))
+    if employer_rule:
+        keys, hosts = employer_rule
+        data["leads"], counts = employer.check_leads(data.get("leads") or [], pages, keys, hosts)
+        print("INFO: employer: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        if isinstance(report, dict):
+            report["employer_dropped"] = counts["dropped"]
     profile = resume_profile.model_dump() if hasattr(resume_profile, "model_dump") else resume_profile
     data["leads"] = rank_leads(data.get("leads") or [], pages, profile, companies=not check_titles)
     tagged = sum(1 for lead in data["leads"] if lead.get("match_tags"))
@@ -131,9 +264,7 @@ async def find_companies(query, llm, resume_text="", resume_profile=None, memory
     if PIPELINE == "legacy":
         return await _legacy_find_companies(query, llm, resume_text, resume_profile, memory)
     tasks = plan or await plan_tasks(query, resume_profile, memory)
-    pages = await collect_pages(tasks)
-    raw = await synthesize_results(query, pages, resume_text, COMPANY_SYNTHESIZER_PROMPT, memory=memory)
-    return _finalize(raw, pages, resume_profile, check_titles=False)
+    return await search(query, tasks, "COMPANY", resume_text, resume_profile, memory, COMPANY_SYNTHESIZER_PROMPT)
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "label": "hard-e2",
+    "started_at": "2026-12-01T14:28:48.259518+00:00",
+    "finished_at": "2026-12-01T14:31:48.138905+00:00",
+    "git": "eb9b2d3+dirty",
+    "args": {
+      "quick": false,
+      "ids": null,
+      "group": "hard",
+      "repeat": 1,
+      "no_judge": false,
+      "profiles": "as-set",
+      "delay": 5.0,
+      "stop_after_blocked": 3,
+      "label": "hard-e2",
+      "compare": null,
+      "rejudge": null
+    },
+    "stopped_early": null,
+    "queries_planned": 5
+  },
+  "summary": {
+    "overall": {
+      "queries": 5,
+      "errors": 0,
+      "zero_lead_queries": 1,
+      "leads_total": 20,
+      "leads_per_query": 4.0,
+      "grounded_rate": 1.0,
+      "grounded_exact_rate": 1.0,
+      "unverifiable_leads": 1,
+      "source_fetched_by_pipeline_rate": 1.0,
+      "duplicate_rate": 0.0,
+      "emails_given": 0,
+      "emails_on_page_rate": null,
+      "verifiable_source_rate": 1.0,
+      "source_types": {
+        "blog": 11,
+        "code": 5,
+        "other": 4
+      },
+      "request_match_mean": 1.65,
+      "user_fit_mean": 1.15,
+      "fabricated_leads": 0,
+      "useful_rate": 0.65,
+      "useful_leads_per_query": 2.6,
+      "verified_useful_per_query": 2.4,
+      "order_quality_mean": 0.975,
+      "fully_blocked_queries": 0,
+      "latency_mean_s": 27.2,
+      "latency_max_s": 33.0,
+      "pipeline_pages_fetched": 108,
+      "pipeline_pages_blocked_rate": 0.38,
+      "pipeline_pages_failed_rate": 0.037,
+      "gold_recall_mean": null
+    },
+    "by_group": {
+      "hard": {
+        "queries": 5,
+        "errors": 0,
+        "zero_lead_queries": 1,
+        "leads_total": 20,
+        "leads_per_query": 4.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 1,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "blog": 11,
+          "code": 5,
+          "other": 4
+        },
+        "request_match_mean": 1.65,
+        "user_fit_mean": 1.15,
+        "fabricated_leads": 0,
+        "useful_rate": 0.65,
+        "useful_leads_per_query": 2.6,
+        "verified_useful_per_query": 2.4,
+        "order_quality_mean": 0.975,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 27.2,
+        "latency_max_s": 33.0,
+        "pipeline_pages_fetched": 108,
+        "pipeline_pages_blocked_rate": 0.38,
+        "pipeline_pages_failed_rate": 0.037,
+        "gold_recall_mean": null
+      }
+    },
+    "by_variant": {
+      "with_profile": {
+        "queries": 5,
+        "errors": 0,
+        "zero_lead_queries": 1,
+        "leads_total": 20,
+        "leads_per_query": 4.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 1,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "blog": 11,
+          "code": 5,
+          "other": 4
+        },
+        "request_match_mean": 1.65,
+        "user_fit_mean": 1.15,
+        "fabricated_leads": 0,
+        "useful_rate": 0.65,
+        "useful_leads_per_query": 2.6,
+        "verified_useful_per_query": 2.4,
+        "order_quality_mean": 0.975,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 27.2,
+        "latency_max_s": 33.0,
+        "pipeline_pages_fetched": 108,
+        "pipeline_pages_blocked_rate": 0.38,
+        "pipeline_pages_failed_rate": 0.037,
+        "gold_recall_mean": null
+      }
+    },
+    "personalization": null
+  },
+  "queries": [
+    {
+      "id": "h01",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Data scientists at Wegmans",
+      "gold": [],
+      "error": null,
+      "summary_text": "No data scientists at Wegmans were identified in the scraped data.",
+      "leads": [],
+      "latency_s": 20.5,
+      "pages": {
+        "fetched": 16,
+        "ok": 15,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://www.wegmans.com/news-media/digital-press-kit/leadership",
+          "https://www.wegmans.com/about-us",
+          "https://www.wegmans.com/about-us/sushi",
+          "https://www.wegmans.com/about-us/near-our-stores/animal-welfare",
+          "https://www.wegmans.com/about-us/near-our-stores",
+          "https://openalex.org/A5107984938",
+          "https://openalex.org/A5015222949",
+          "https://openalex.org/A5051476952",
+          "https://openalex.org/A5108070156",
+          "https://openalex.org/A5027097734",
+          "https://openalex.org/A5107407892",
+          "https://openalex.org/A5085473181",
+          "https://openalex.org/A5113682468",
+          "https://openalex.org/A5100727888",
+          "https://openalex.org/A5103690261",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h02",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Engineers at Modal Labs working on GPU infrastructure",
+      "gold": [],
+      "error": null,
+      "summary_text": "The strongest GPU infrastructure leads are Jonathon Belotti (GPU health and reliability), Charles Frye (GPU performance), Luis Capelo and Colin Weld (GPU memory snapshots), and CTO Akshat Bubna. Their blog posts and GitHub contributions to modal-labs/modal-examples are good conversation starters. For example, you could mention your RAG, fine-tuning and AWS experience alongside their RL infrastructure and GPU reliability posts. Modal's engineering roles are mostly in New York, with some in San Francisco, and the Runtime conference is held in SF. No emails were found, so use the X and GitHub profiles listed above. The Ashby job board (https://jobs.ashbyhq.com/modal) lists open engineering roles, with 12 matching GPU, infrastructure or engineer.",
+      "leads": [
+        {
+          "name": "Jonathon Belotti",
+          "title": "Software engineering (per GitHub bio)",
+          "company": "Modal Labs",
+          "email": null,
+          "source_url": "https://modal.com/blog/gpu-health",
+          "relevance": "Author of the 'Keeping 20,000 GPUs healthy' post on Modal's GPU reliability system, so he works directly on GPU infrastructure. His AWS/cloud-scale infrastructure work overlaps with your AWS internship. Social: https://x.com/jonobelotti_IO, GitHub: https://github.com/thundergolfer",
+          "domain": "modal.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/gpu-health"
+          ],
+          "match_tags": [
+            {
+              "label": "AWS",
+              "kind": "skill"
+            }
+          ],
+          "match_score": 3.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 3,
+            "user_fit": 1,
+            "reason": "Software engineer at Modal Labs, source is a GPU health blog post, so likely works on GPU infrastructure. Some overlap with the user's software engineering target.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Charles Frye",
+          "title": "Author, GPU Glossary and GPU utilization guide (role not stated on page)",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/gpu-glossary/contributors",
+          "relevance": "Wrote the majority of Modal's GPU Glossary and the GPU utilization guide, and co-wrote the RL infrastructure post. He is a strong contact for GPU performance and LLM infrastructure, which fits your PyTorch and LLM fine-tuning background. Social: https://x.com/charles_irl",
+          "domain": "modal.com",
+          "evidence": "Charles Frye wrote the majority of the material and takes full responsibility for any errors.",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/gpu-glossary/contributors"
+          ],
+          "match_tags": [],
+          "match_score": 2.25,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Charles Frye wrote the GPU Glossary and GPU utilization guide at Modal. The role is unclear and may be developer advocacy or education rather than infrastructure engineering. Related to the user's ML and AI field.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Andrew Hinh",
+          "title": "devrel",
+          "company": "Modal Labs",
+          "email": null,
+          "source_url": "https://github.com/andrewhinh",
+          "relevance": "Developer relations, based in San Francisco, which matches your Bay Area target. He is a possible warm entry point to the Modal engineering team. He is not a GPU infrastructure engineer himself. GitHub: https://github.com/andrewhinh",
+          "domain": "github.com",
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/andrewhinh"
+          ],
+          "match_tags": [
+            {
+              "label": "San Francisco Bay Area",
+              "kind": "location"
+            }
+          ],
+          "match_score": 1.75,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Developer relations at Modal, not an infrastructure engineer. Right company but a different function. Some overlap with AI and developer tools.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Akshat Bubna",
+          "title": "Co-founder & CTO",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/gpu-glossary/contributors",
+          "relevance": "Modal's CTO, so he leads the technical direction, including GPU infrastructure. He also gave technical feedback on the GPU Glossary. GitHub: https://github.com/aksh-at",
+          "domain": "modal.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/gpu-glossary/contributors"
+          ],
+          "match_tags": [],
+          "match_score": 1.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Co-founder and CTO is an executive, not an IC, though he is technical and relevant to the infrastructure. The request did not ask for leaders.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Luis Capelo",
+          "title": "Co-author, GPU Memory Snapshots blog post (role not stated on page)",
+          "company": "Modal Labs",
+          "email": null,
+          "source_url": "https://modal.com/blog/gpu-mem-snapshots",
+          "relevance": "Author of the GPU memory snapshots post, which covers GPU cold-start and checkpoint/restore work that is relevant to ML serving. Social: https://x.com/luiscape, GitHub: https://github.com/luiscape",
+          "domain": "modal.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/gpu-mem-snapshots"
+          ],
+          "match_tags": [],
+          "match_score": 1.25,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Co-author of the GPU memory snapshots post, so likely works on GPU infrastructure, but the role is not stated.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Colin Weld",
+          "title": "Co-author, GPU Memory Snapshots blog post (role not stated on page)",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/gpu-mem-snapshots",
+          "relevance": "Co-author of the GPU memory snapshots post and a technical reviewer of early GPU Glossary drafts, so he works on GPU runtime and startup infrastructure.",
+          "domain": "modal.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/gpu-mem-snapshots"
+          ],
+          "match_tags": [],
+          "match_score": 1.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Co-author of the GPU memory snapshots post, so likely an engineer on GPU infrastructure, but the role is not stated.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Peyton Walters",
+          "title": "Co-author, RL infrastructure blog post (role not stated on page)",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/reinforcement-learning-infrastructure-problem",
+          "relevance": "Co-author of the post on multi-node RL post-training infrastructure for LLMs. This matches your LLM fine-tuning and AI engineering interests. Social: https://x.com/peywalt",
+          "domain": "modal.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/reinforcement-learning-infrastructure-problem"
+          ],
+          "match_tags": [],
+          "match_score": 0.75,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Co-author of the RL infrastructure post at Modal, which is adjacent to GPU infrastructure. The role is not stated. Overlaps with the user's ML interests.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Joy Liu",
+          "title": "Co-author, RL infrastructure blog post (role not stated on page)",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/reinforcement-learning-infrastructure-problem",
+          "relevance": "Co-author of the post on RL post-training infrastructure at scale, which is relevant to your LLM fine-tuning work. Social: https://x.com/qjoyliu",
+          "domain": "modal.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/reinforcement-learning-infrastructure-problem"
+          ],
+          "match_tags": [],
+          "match_score": 0.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Co-author of the RL infrastructure post at Modal, which is adjacent to GPU infrastructure. The role is not stated. Overlaps with the user's ML interests.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Elias Freider",
+          "title": "Member of technical staff",
+          "company": "Modal Labs",
+          "email": null,
+          "source_url": "https://github.com/freider",
+          "relevance": "Engineer on Modal's core platform, based in Stockholm. His GPU focus is not stated, so he is a more general infrastructure contact. GitHub: https://github.com/freider",
+          "domain": "github.com",
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/freider"
+          ],
+          "match_tags": [],
+          "match_score": 0.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Member of technical staff at Modal, so an engineer at the right company. Whether he works on GPU infrastructure specifically is not shown.",
+            "useful": true
+          }
+        }
+      ],
+      "latency_s": 25.4,
+      "pages": {
+        "fetched": 30,
+        "ok": 17,
+        "blocked": 12,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://modal.com/gpu-glossary/contributors",
+          "https://modal.com/runtime/speakers",
+          "https://modal.com/blog/reinforcement-learning-infrastructure-problem",
+          "https://modal.com/blog/how-doppel-eliminated-ml-infrastructure-tax-with-modal",
+          "https://modal.com/blog/gpu-health",
+          "https://modal.com/blog/gpu-mem-snapshots",
+          "https://modal.com/blog/gpu-utilization-guide",
+          "https://modal.com/blog/open-source-gpu-glossary",
+          "https://github.com/thundergolfer",
+          "https://github.com/erikbern",
+          "https://github.com/ekzhang",
+          "https://github.com/aksh-at",
+          "https://github.com/luiscape",
+          "https://github.com/freider",
+          "https://github.com/andrewhinh",
+          "https://github.com/harmya",
+          "https://jobs.ashbyhq.com/modal",
+          "https://jobs.ashbyhq.com/modal/8de60620-09bf-4905-910f-a290814a29ee",
+          "https://jobs.ashbyhq.com/modal/0d9c249b-f305-4b0e-b325-3242ac7274e7",
+          "https://jobs.ashbyhq.com/modal/44b57790-528e-4f97-8613-03564316be8a",
+          "https://jobs.ashbyhq.com/modal/3c5c84c6-141d-44d2-8f33-8eaaf067c774",
+          "https://jobs.ashbyhq.com/modal/053ff040-7701-40fb-b349-2f8ea5f870d6",
+          "https://jobs.ashbyhq.com/modal/dd6fe63b-8265-474e-b1f0-fcc1c5a28daf",
+          "https://jobs.ashbyhq.com/modal/a518f2cd-e0c7-4105-9004-d7971f7b1daf",
+          "https://jobs.ashbyhq.com/modal/f3b0e8e8-d7f5-441c-9a83-d7711543f541",
+          "https://jobs.ashbyhq.com/modal/e1915603-d9de-4760-b445-c266a1080499",
+          "https://jobs.ashbyhq.com/modal/9fadb51f-ce11-41b1-84d5-470e66cc8ee9",
+          "https://jobs.ashbyhq.com/modal/cbbbee50-3d3b-4873-8ae8-ff4b885b8e54",
+          "https://jobs.ashbyhq.com/modal/546c9eb1-aaf7-47ba-8e9d-0bcd443b3e94",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 9,
+        "duplicates": 0,
+        "checkable_leads": 9,
+        "grounded_exact": 9,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 9,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 9,
+        "request_match_scores": [
+          3,
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "user_fit_scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 7,
+        "verified_useful_leads": 7,
+        "ndcg": 0.964,
+        "source_types": [
+          "blog",
+          "other",
+          "code",
+          "other",
+          "blog",
+          "blog",
+          "blog",
+          "blog",
+          "code"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h03",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Machine learning engineers at Jane Street",
+      "gold": [],
+      "error": null,
+      "summary_text": "The data contains Jane Street blog authors who write about machine learning, but none has a confirmed 'Machine Learning Engineer' title, and no emails were found. The GitHub profiles (Clark Gaebel, Kevin Svetlitski) are for systems and low-latency engineers, not ML, so they are excluded. The Greenhouse board lists 22 ML openings, mostly in New York, London and Hong Kong, with none in DC or the Bay Area. Better strategies: search for the authors' names plus 'Jane Street' on Google Scholar, arXiv or X to confirm roles. Look for Jane Street ML talks or podcasts (e.g. 'Signals and Threads'), NeurIPS/ICML papers with Jane Street affiliations, and UMD alumni at Jane Street through the UMD CS alumni network.",
+      "leads": [
+        {
+          "name": "Alok Puranik",
+          "title": "Blog author, positional encodings for attention in language models",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote about attention and positional encodings in language models, which overlaps with the user's LLM fine-tuning and PyTorch background. The page does not state a job title, so the role is inferred from the post topic.",
+          "domain": "janestreet.com",
+          "evidence": "By: Alok Puranik",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 3.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Jane Street blog author writing on positional encodings in language models; an ML-focused individual contributor whose LLM work overlaps strongly with the user's focus. Exact title not confirmed.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Chris Hardin",
+          "title": "Blog author, machine learning on low signal-to-noise data",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote about training ML models on noisy data and about SGD and batch size. This matches the user's PyTorch and model-training skills.",
+          "domain": "janestreet.com",
+          "evidence": "By: Chris Hardin",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 2.7,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Jane Street blog author on machine learning for low signal-to-noise data; ML-adjacent IC, but the topic is finance-oriented with only loose overlap with LLM work.",
+            "useful": true
+          }
+        },
+        {
+          "name": "David Wu",
+          "title": "Researcher (machine learning), per blog posts",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote several ML posts on the Jane Street blog and describes himself as a researcher at Jane Street. He is a good contact for ML work on trading models.",
+          "domain": "janestreet.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 2.6,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Described as a machine learning researcher at Jane Street based on blog posts; adjacent IC role, with some overlap in ML and deep learning.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Craig Falls",
+          "title": "Blog author, Kaggle contest on real financial data",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote the post announcing the Jane Street Kaggle ML contest. He is a possible contact for ML-focused recruiting or community outreach.",
+          "domain": "janestreet.com",
+          "evidence": "By: Craig Falls",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 1.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Jane Street blog author on a Kaggle contest with financial data; role is vague and may not be an ML engineer. Some ML overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Alex Renda",
+          "title": "Blog author, sequence weighting scaling-law study for language models",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/authors/",
+          "relevance": "Author of the sequence weighting study covering in-house and open-weight LMs. This is directly relevant to the user's LLM fine-tuning interests.",
+          "domain": "janestreet.com",
+          "evidence": "Alex Renda A study of sequence weighting at scale",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/authors/"
+          ],
+          "match_tags": [],
+          "match_score": 1.3,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Jane Street author of a scaling-law study for language models; an ML IC whose LLM work closely matches the user's interests.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Stanislaw Maczka",
+          "title": "Blog author, feature engineering for neural networks (Flex Model)",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/",
+          "relevance": "Author of the post on neural networks and feature engineering in trading strategies. He works on ML infrastructure, which is relevant to an ML engineer path.",
+          "domain": "janestreet.com",
+          "evidence": "By: Stanislaw Maczka",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/"
+          ],
+          "match_tags": [],
+          "match_score": 0.9,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Jane Street author on feature engineering for neural networks; ML-adjacent IC with moderate overlap in deep learning.",
+            "useful": true
+          }
+        }
+      ],
+      "latency_s": 25.8,
+      "pages": {
+        "fetched": 36,
+        "ok": 20,
+        "blocked": 16,
+        "failed": 0,
+        "needed_js": 0,
+        "urls": [
+          "https://blog.janestreet.com/machine-learning/",
+          "https://blog.janestreet.com/authors/",
+          "https://www.janestreet.com/who-we-are/",
+          "https://blog.janestreet.com/",
+          "https://blog.janestreet.com/archive/",
+          "https://blog.janestreet.com/using-ascii-waveforms-to-test-hardware-designs/",
+          "https://blog.janestreet.com/finding-memory-leaks-with-memtrace/",
+          "https://blog.janestreet.com/tag/machine-learning/",
+          "https://blog.janestreet.com/software-engineering-interviews-are-changing-a-little/",
+          "https://blog.janestreet.com/flex-model-an-event-driven-feature-engineering-system/",
+          "https://blog.janestreet.com/linux-engineering-kernel-reporter-index/",
+          "https://blog.janestreet.com/linux-engineering-depot-fuse-index/",
+          "https://github.com/cgaebel",
+          "https://github.com/Svetlitski",
+          "https://github.com/Xyene",
+          "https://github.com/lamoreauxaj",
+          "https://github.com/quantum5",
+          "https://github.com/hlian",
+          "https://github.com/aalekseyev",
+          "https://github.com/EmeraldShift",
+          "https://job-boards.greenhouse.io/janestreet",
+          "https://www.janestreet.com/join-jane-street/apply/8922042002?gh_jid=8922042002",
+          "https://www.janestreet.com/join-jane-street/apply/8927588002?gh_jid=8927588002",
+          "https://www.janestreet.com/join-jane-street/apply/8648474002?gh_jid=8648474002",
+          "https://www.janestreet.com/join-jane-street/apply/8611307002?gh_jid=8611307002",
+          "https://www.janestreet.com/join-jane-street/apply/7437779002?gh_jid=7437779002",
+          "https://www.janestreet.com/join-jane-street/apply/7449077002?gh_jid=7449077002",
+          "https://www.janestreet.com/join-jane-street/apply/7449190002?gh_jid=7449190002",
+          "https://www.janestreet.com/join-jane-street/apply/7449252002?gh_jid=7449252002",
+          "https://www.janestreet.com/join-jane-street/apply/6802323002?gh_jid=6802323002",
+          "https://www.janestreet.com/join-jane-street/apply/6485460002?gh_jid=6485460002",
+          "https://www.janestreet.com/join-jane-street/apply/8384490002?gh_jid=8384490002",
+          "https://www.janestreet.com/join-jane-street/apply/8594416002?gh_jid=8594416002",
+          "https://www.janestreet.com/join-jane-street/apply/8596771002?gh_jid=8596771002",
+          "https://www.janestreet.com/join-jane-street/apply/8576931002?gh_jid=8576931002",
+          "https://www.janestreet.com/join-jane-street/apply/8576934002?gh_jid=8576934002"
+        ]
+      },
+      "metrics": {
+        "leads": 6,
+        "duplicates": 0,
+        "checkable_leads": 6,
+        "grounded_exact": 6,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 6,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 6,
+        "request_match_scores": [
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "user_fit_scores": [
+          2,
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 5,
+        "verified_useful_leads": 5,
+        "ndcg": 0.935,
+        "source_types": [
+          "blog",
+          "blog",
+          "blog",
+          "blog",
+          "blog",
+          "blog"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h04",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Robotics researchers at Agility Robotics",
+      "gold": [],
+      "error": null,
+      "summary_text": "Only three GitHub profiles were found, and none states a research title or contact email. The job postings name no people, but two roles fit your background: AI Research Engineer III and Senior Software Engineer, AI/ML Platform. Both are hybrid at Fremont, CA, in the Bay Area. To find actual researchers, try searching for Agility Robotics publications on Google Scholar or arXiv, or conference talks at ICRA, IROS and RSS by Agility authors. You could also check the agilityrobotics GitHub organization's member and contributor lists, or look for engineering blog posts and podcast interviews about Digit's learning-based locomotion and AI. Any of these would give named people in ML and robotics who match your PyTorch, LLM and agent experience.",
+      "leads": [
+        {
+          "name": "Daniel Bennett",
+          "title": "Contributor to agilityrobotics/cassie-doc (role not stated on page)",
+          "company": "Agility Robotics",
+          "email": null,
+          "source_url": "https://github.com/danielbennettagility",
+          "relevance": "The page lists Agility Robotics as his company, and he has the most commits (29) to the Cassie documentation repo. That makes him a likely engineer or researcher on the robotics platform. The page doesn't state his title, so his research role is unconfirmed. He is the strongest lead for an introduction, and you could reach out through GitHub by referencing your software and ML projects.",
+          "domain": "github.com",
+          "evidence": "Daniel Bennett (@danielbennettagility) on GitHub. Company: Agility Robotics.",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/danielbennettagility"
+          ],
+          "match_tags": [],
+          "match_score": 2.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Real person at Agility Robotics who contributed to the Cassie docs repo, but no role is stated, so it's unclear they are a robotics researcher. Robotics/AI is a loosely related field.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Mikhail Jones",
+          "title": "Contributor to agilityrobotics/cassie-doc (role not stated on page)",
+          "company": "Agility Robotics",
+          "email": null,
+          "source_url": "https://github.com/mikhailjones",
+          "relevance": "He contributes to Agility Robotics' cassie-doc repository, which suggests a connection to the company's robotics work. The page does not name his employer or title, so current affiliation is unconfirmed. He is a secondary lead.",
+          "domain": "github.com",
+          "evidence": "Mikhail Jones (@mikhailjones) on GitHub. Contributes to agilityrobotics/cassie-doc (5 commits).",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/mikhailjones"
+          ],
+          "match_tags": [],
+          "match_score": 1.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Real person at Agility Robotics who contributed to the Cassie docs repo. No role is stated, so researcher status is unconfirmed. Some overlap with the broad AI/robotics field.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Andy Abate",
+          "title": "Contributor to agilityrobotics/cassie-doc (role not stated on page)",
+          "company": "Agility Robotics",
+          "email": null,
+          "source_url": "https://github.com/andyabateagility",
+          "relevance": "His GitHub handle includes 'agility' and he has one commit to agilityrobotics/cassie-doc, which suggests an Agility Robotics connection. The page states no title or employer, so this is a weak lead.",
+          "domain": "github.com",
+          "evidence": "Andy Abate (@andyabateagility) on GitHub. Contributes to agilityrobotics/cassie-doc (1 commits).",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/andyabateagility"
+          ],
+          "match_tags": [],
+          "match_score": 0.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Real person at Agility Robotics who contributed to the Cassie docs repo. Role isn't given, so the match to a researcher is vague. Only loose overlap with the user's ML focus.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 31.5,
+      "pages": {
+        "fetched": 11,
+        "ok": 2,
+        "blocked": 8,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://github.com/danielbennettagility",
+          "https://github.com/mikhailjones",
+          "https://github.com/andyabateagility",
+          "https://job-boards.greenhouse.io/agilityrobotics",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6254975004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6248674004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6208299004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6208303004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6208306004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6127729004",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 3,
+        "duplicates": 0,
+        "checkable_leads": 3,
+        "grounded_exact": 3,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 3,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 3,
+        "request_match_scores": [
+          1,
+          1,
+          1
+        ],
+        "user_fit_scores": [
+          1,
+          1,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": 1.0,
+        "source_types": [
+          "code",
+          "code",
+          "code"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h05",
+      "group": "hard",
+      "mode": "companies",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Small biotech startups hiring software engineers in Baltimore",
+      "gold": [],
+      "error": null,
+      "summary_text": "No small biotech startups hiring software engineers in Baltimore were found in the data. Colossal Biosciences has no matching roles (6 openings, all in Dallas, TX), so it was left out. Insitro (South San Francisco) and Ginkgo Bioworks (Boston) have software engineering openings, but neither is in Baltimore or a small startup. Insitro is the closest fit for the user's ML background and Bay Area preference. Better searches: 'biotech startup Baltimore Maryland software engineer', 'Johns Hopkins spinout biotech engineering jobs', 'Maryland biotech computational biology engineer', 'Baltimore Emerging Technology Center biotech companies', and 'Rockville/Gaithersburg MD biotech machine learning engineer' to cover the wider DC-Baltimore corridor.",
+      "leads": [
+        {
+          "name": "Insitro",
+          "title": "Machine-learning-driven drug discovery company with software engineering and data science teams",
+          "company": "South San Francisco, CA (hybrid, some remote-friendly roles)",
+          "email": null,
+          "source_url": "https://jobs.ashbyhq.com/insitro",
+          "relevance": "Not in Baltimore and not a very small startup, but it is in the user's Bay Area target region. It has open Software Engineering roles and ML roles that fit the user's PyTorch, LLM and Python background, and 3 roles are remote-friendly.",
+          "domain": "insitro.com",
+          "evidence": "Insitro has 12 open roles on its Ashby job board",
+          "verified": true,
+          "sources": [
+            "https://jobs.ashbyhq.com/insitro"
+          ],
+          "match_tags": [
+            {
+              "label": "Software Engineer",
+              "kind": "role"
+            },
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 5.5,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 2,
+            "reason": "Insitro is a real ML-driven drug discovery company hiring software engineers, but it is based in South San Francisco, not Baltimore, and it is not a small startup. It only partly matches the request. The fit for the user is strong because of the ML focus and the SF Bay Area location in their profile.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Ginkgo Bioworks",
+          "title": "Biotech company with Automation Software and Biosecurity Software teams hiring software engineers",
+          "company": "Boston, MA (also Emeryville, CA; 1 remote US role)",
+          "email": null,
+          "source_url": "https://job-boards.greenhouse.io/ginkgobioworks",
+          "relevance": "Not in Baltimore and not a small startup. It has several open software engineer roles (Autonomous Lab, Full Stack), which suit the user's Python and full-stack (FastAPI, Vue.js) skills. It has no roles in the DC area or Bay Area apart from a few in Emeryville, CA.",
+          "domain": "ginkgobioworks.com",
+          "evidence": "Ginkgo Bioworks Inc. has 16 open roles on its Greenhouse job board",
+          "verified": true,
+          "sources": [
+            "https://job-boards.greenhouse.io/ginkgobioworks"
+          ],
+          "match_tags": [],
+          "match_score": 0.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Ginkgo Bioworks is a real biotech company hiring software engineers, but it is in Boston and Emeryville, not Baltimore, and it is a large public company rather than a small startup. It partly matches the request. The user fit is moderate because the software engineering roles overlap with their targets but the biotech field and location do not.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 33.0,
+      "pages": {
+        "fetched": 15,
+        "ok": 9,
+        "blocked": 5,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://job-boards.greenhouse.io/colossalbiosciences",
+          "https://jobs.ashbyhq.com/insitro",
+          "https://jobs.ashbyhq.com/insitro/07f6a2ea-d889-4977-86ba-064637bdc155",
+          "https://jobs.ashbyhq.com/insitro/2cbd914b-7156-494d-8e15-772ed63d88d3",
+          "https://jobs.ashbyhq.com/insitro/ec4a278a-dd78-4e9c-a203-87e3e2f59e60",
+          "https://jobs.ashbyhq.com/insitro/0bff19c6-e165-4be7-a32a-6beeffb51ffa",
+          "https://jobs.ashbyhq.com/insitro/ff6605ae-4961-4a06-b656-6d7dc665d990",
+          "https://jobs.ashbyhq.com/insitro/1253d6c7-f9ce-4bda-ab08-2abe1a9fbfd0",
+          "https://job-boards.greenhouse.io/ginkgobioworks",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5241119007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5152834007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5166911007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5167398007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5047518007",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 2,
+        "duplicates": 0,
+        "checkable_leads": 1,
+        "grounded_exact": 1,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 2,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 2,
+        "request_match_scores": [
+          1,
+          1
+        ],
+        "user_fit_scores": [
+          2,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 1,
+        "verified_useful_leads": 0,
+        "ndcg": 1.0,
+        "source_types": [
+          "other",
+          "other"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    }
+  ]
+}

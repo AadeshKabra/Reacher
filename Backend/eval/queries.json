@@ -27,6 +27,17 @@
     {"id": "a03", "group": "alumni", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "UMD alumni who founded startups"},
     {"id": "a04", "group": "alumni", "mode": "people", "profile": "security_engineer_dc", "quick": false, "gold": [], "query": "Virginia Tech alumni working in security at Amazon"},
     {"id": "a05", "group": "alumni", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "Former Amazon engineers now working at AI startups"},
-    {"id": "a06", "group": "alumni", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "People who did their PhD at UMD and now work at OpenAI"}
+    {"id": "a06", "group": "alumni", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "People who did their PhD at UMD and now work at OpenAI"},
+
+    {"_why": "hard: non-tech employer; no GitHub org, little research, sparse site -> sources likely fail",
+     "id": "h01", "group": "hard", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "Data scientists at Wegmans"},
+    {"_why": "hard: small private firm; few public team pages, GitHub org login easy to guess wrong",
+     "id": "h02", "group": "hard", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "Engineers at Modal Labs working on GPU infrastructure"},
+    {"_why": "hard: well known but secretive; own careers site (no Greenhouse/Lever/Ashby), thin people pages",
+     "id": "h03", "group": "hard", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "Machine learning engineers at Jane Street"},
+    {"_why": "hard: niche robotics company; research only partly public, blog may be on another host",
+     "id": "h04", "group": "hard", "mode": "people", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "Robotics researchers at Agility Robotics"},
+    {"_why": "hard: obscure local companies; most won't have a known job board -> NoBoardFound",
+     "id": "h05", "group": "hard", "mode": "companies", "profile": "ml_student_umd", "quick": false, "gold": [], "query": "Small biotech startups hiring software engineers in Baltimore"}
   ]
 }

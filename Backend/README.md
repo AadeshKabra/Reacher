@@ -16,6 +16,7 @@ This README holds the **development plan for improving search results**, so the 
 | 3.5 | Encrypt sensitive fields | **Partly done.** `crypto_store.py` encrypts memory facts; `resume_text` and chat `content` are still plain |
 | 4 | User memory | **Mostly done.** Facts, panel, `/memory` endpoints, planner/synthesizer context, exclusion filter. Left: chat-turn history, `seen_leads`, 👍 / not relevant |
 | 5 | Speed and robustness | **Started.** Classifier merged into planner (`route_and_plan`), memory call gated, default model Sonnet 5.5 |
+| E2 | Bounded follow-up round (planner reacts to results) | **Built 2026-12-01, not eval-measured.** `followup.py` + `pipeline.gather_results`; see "E2: follow-up round" below. `REACHER_FOLLOWUP=0` turns it off |
 | 6 | Parallel browser agents (escalation only) | Later. See "Orchestrator and parallel agents" |
 
 **Who builds what:** each step is tagged **[You]** (the developer writes it), **[Claude]** (Claude writes it) or **[Pair]** (designed together first).
@@ -284,6 +285,40 @@ Per query: Hugging Face 5/6 useful (blog authors); Nvidia 6 real researchers but
 - `job_board`: hints match locations as boards write them ("Washington, D.C.", "Rosslyn, VA" for "DC").
 
 **Still open:** alumni queries (need GitHub / OpenAlex), Workday-hosted job boards (Nvidia), web search blocked from the dev machine.
+
+## E2: follow-up round (built 2026-12-01)
+
+The planner used to plan once and synthesize whatever came back. Now `pipeline.gather_results` runs:
+
+```
+route_and_plan ─► round 1: run_tasks ─► assess() ── enough ──► synthesize → verify → rank
+                                           │ not enough
+                                           ▼
+                             code_fallbacks()  ── tasks? ──► round 2: run_tasks ─┐
+                                           │ none                                │
+                                           ▼                                     │
+                             llm_followup() (1 LLM call) ─► round 2: run_tasks ──┤
+                                                                                 ▼
+                                                    pages from both rounds → synthesize
+```
+
+- **assess** (code): enough = (≥ 6 distinct people records or ≥ 4 read pages) and fewer than half of the tasks failed. `web_query` doesn't count, and search snippets aren't read pages.
+- **code_fallbacks** (code): company_site failed → openalex + github_org (PERSON) or job_board (COMPANY); github_org / openalex failed → company_site; job_board failed → company_site (COMPANY only). Never repeats a source + company pair, never retries a rate-limited source.
+- **llm_followup**: only when the rules have nothing to try. Sees each task's kind, target, error, counts and the hosts it read, never page text (prompt-injection guard). At most 3 new tasks.
+- **Second trigger, zero leads** (`pipeline.search`, added after the hard-query eval, where h01 Wegmans had 10 people and 15 pages but 0 relevant leads): if round 2 didn't run and verify keeps 0 leads, the same planner runs with `REASON_NO_LEADS` ("look in different places"), the new tasks run without a further round, and the synthesizer reads both rounds' pages once more. Skipped if the search already took > 90 s, if there are no new tasks, or if no new page could be read.
+- **Bounds:** one follow-up round per query whichever trigger fires, ≤ 3 new tasks; the thin trigger adds ≤ 1 LLM call, the zero-lead trigger ≤ 2 (planner + synthesizer). No round 2 if round 1 took > 60 s; any follow-up error keeps the first answer.
+- **Duplicate check:** a source + company pair runs once; company names compare by letters and digits only (`agilityrobotics.com` = `Agility Robotics`), a bug seen on h04.
+- **Measure it:** run the eval with and without `$env:REACHER_FOLLOWUP = "0"` and `--compare` the two. Hard queries: `--group hard` (h01–h05). Set `GITHUB_TOKEN` first, or back-to-back runs hit GitHub's 60/hour limit and skew the comparison.
+- Tests: `eval/test_followup.py` (30, offline).
+
+### Employer check (`employer.py`, added 2026-12-01)
+
+The hard eval (h04) showed verify only proves a name is on a fetched page, not that the person works at the company the query names. Now, for **people queries that name a company**, `_finalize` runs `verify → employer check → rank`:
+
+- **Named companies:** planner targets (not schools, not `web_query`) whose name appears as whole words in the query, letters and digits only (`agilityrobotics.com` = "Agility Robotics"), plus a few known aliases (Meta = Facebook/FB, Google = DeepMind, Amazon = AWS). No named company → no check ("Founders of AI startups in SF").
+- **Evidence, any one:** a source page on the company's own site (round-1 `company_site` hosts, later ones only if their target is a named company, or a host like `jobs.nvidia.com`); a structured record for this person listing the company (GitHub profile company, OpenAlex affiliation, JSON-LD); or wording near the name ("at X", "joined X", "with X", "for X", "Company: X", "X affiliation"). Never the LLM's own `company` field.
+- Leads without evidence are dropped; the log shows `employer: own site N, record N, wording N, dropped N` and the eval report gets `employer_dropped`. If everything is dropped, trigger 2 (zero leads) can fire.
+- `REACHER_EMPLOYER_CHECK=0` turns it off. Tests: `eval/test_employer.py` (13).
 
 ## Orchestrator and parallel agents (Phase 6, later)
 

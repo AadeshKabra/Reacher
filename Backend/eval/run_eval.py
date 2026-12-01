@@ -92,8 +92,8 @@ def instrument_pipeline(pipeline_module) -> None:
     if hasattr(pipeline_module, "collect_pages"):
         original_collect = pipeline_module.collect_pages
 
-        async def collect_pages(tasks):
-            pages = await original_collect(tasks)
+        async def collect_pages(tasks, *args, **kwargs):
+            pages = await original_collect(tasks, *args, **kwargs)
             _captured_pages.extend(pages)
             return pages
 
@@ -704,7 +704,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Reacher search-quality eval")
     parser.add_argument("--quick", action="store_true", help="only queries marked quick")
     parser.add_argument("--ids", help="comma-separated query ids, e.g. p01,c01")
-    parser.add_argument("--group", choices=["people", "companies", "alumni"])
+    parser.add_argument("--group", choices=["people", "companies", "alumni", "hard"])
     parser.add_argument("--repeat", type=int, default=1, help="run each query N times")
     parser.add_argument("--no-judge", action="store_true", help="skip the LLM relevance judge")
     parser.add_argument(

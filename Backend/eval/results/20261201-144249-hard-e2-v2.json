@@ -1,0 +1,1256 @@
+{
+  "meta": {
+    "label": "hard-e2-v2",
+    "started_at": "2026-12-01T14:42:49.189446+00:00",
+    "finished_at": "2026-12-01T14:46:26.512468+00:00",
+    "git": "eb9b2d3+dirty",
+    "args": {
+      "quick": false,
+      "ids": null,
+      "group": "hard",
+      "repeat": 1,
+      "no_judge": false,
+      "profiles": "as-set",
+      "delay": 5.0,
+      "stop_after_blocked": 3,
+      "label": "hard-e2-v2",
+      "compare": null,
+      "rejudge": null
+    },
+    "stopped_early": null,
+    "queries_planned": 5
+  },
+  "summary": {
+    "overall": {
+      "queries": 5,
+      "errors": 0,
+      "zero_lead_queries": 1,
+      "leads_total": 23,
+      "leads_per_query": 4.6,
+      "grounded_rate": 1.0,
+      "grounded_exact_rate": 1.0,
+      "unverifiable_leads": 8,
+      "source_fetched_by_pipeline_rate": 1.0,
+      "duplicate_rate": 0.0,
+      "emails_given": 0,
+      "emails_on_page_rate": null,
+      "verifiable_source_rate": 1.0,
+      "source_types": {
+        "other": 12,
+        "blog": 11
+      },
+      "request_match_mean": 1.174,
+      "user_fit_mean": 1.043,
+      "fabricated_leads": 0,
+      "useful_rate": 0.478,
+      "useful_leads_per_query": 2.2,
+      "verified_useful_per_query": 2.2,
+      "order_quality_mean": 0.974,
+      "fully_blocked_queries": 0,
+      "latency_mean_s": 34.0,
+      "latency_max_s": 42.1,
+      "pipeline_pages_fetched": 116,
+      "pipeline_pages_blocked_rate": 0.328,
+      "pipeline_pages_failed_rate": 0.034,
+      "gold_recall_mean": null
+    },
+    "by_group": {
+      "hard": {
+        "queries": 5,
+        "errors": 0,
+        "zero_lead_queries": 1,
+        "leads_total": 23,
+        "leads_per_query": 4.6,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 8,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 12,
+          "blog": 11
+        },
+        "request_match_mean": 1.174,
+        "user_fit_mean": 1.043,
+        "fabricated_leads": 0,
+        "useful_rate": 0.478,
+        "useful_leads_per_query": 2.2,
+        "verified_useful_per_query": 2.2,
+        "order_quality_mean": 0.974,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 34.0,
+        "latency_max_s": 42.1,
+        "pipeline_pages_fetched": 116,
+        "pipeline_pages_blocked_rate": 0.328,
+        "pipeline_pages_failed_rate": 0.034,
+        "gold_recall_mean": null
+      }
+    },
+    "by_variant": {
+      "with_profile": {
+        "queries": 5,
+        "errors": 0,
+        "zero_lead_queries": 1,
+        "leads_total": 23,
+        "leads_per_query": 4.6,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 8,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 12,
+          "blog": 11
+        },
+        "request_match_mean": 1.174,
+        "user_fit_mean": 1.043,
+        "fabricated_leads": 0,
+        "useful_rate": 0.478,
+        "useful_leads_per_query": 2.2,
+        "verified_useful_per_query": 2.2,
+        "order_quality_mean": 0.974,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 34.0,
+        "latency_max_s": 42.1,
+        "pipeline_pages_fetched": 116,
+        "pipeline_pages_blocked_rate": 0.328,
+        "pipeline_pages_failed_rate": 0.034,
+        "gold_recall_mean": null
+      }
+    },
+    "personalization": null
+  },
+  "queries": [
+    {
+      "id": "h01",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Data scientists at Wegmans",
+      "gold": [],
+      "error": null,
+      "summary_text": "No specific individuals found who are data scientists at Wegmans. The Wegmans pages (press kit leadership, About Us, Near Our Stores) contain no employee names with data science roles. The only Wegmans-related names are Colleen Wegman (CEO, mentioned only in an awards context), and farm partners, who are not data scientists. The OpenAlex results are academic researchers at UMD and RIT with no Wegmans affiliation, so they don't match the query. Better strategies: search for Wegmans engineering/tech blog posts or conference talks (e.g., on demand forecasting, personalization, or supply chain analytics) with named authors; look for Wegmans speakers at data/AI events such as Rochester data science meetups or retail analytics conferences; search GitHub for users listing Wegmans as their employer; look for press releases about Wegmans' digital or analytics team hires; and search for papers co-authored with Wegmans Food Markets affiliation, for example with RIT or University of Rochester on retail analytics. Since you are interested in DC and Bay Area roles, also consider searching for similar data science/ML teams at grocery and retail companies in those regions, such as Giant Food and Instacart.",
+      "leads": [],
+      "latency_s": 42.1,
+      "pages": {
+        "fetched": 26,
+        "ok": 25,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://www.wegmans.com/news-media/digital-press-kit/leadership",
+          "https://www.wegmans.com/about-us",
+          "https://www.wegmans.com/about-us/sushi",
+          "https://www.wegmans.com/about-us/near-our-stores/animal-welfare",
+          "https://www.wegmans.com/about-us/near-our-stores",
+          "https://openalex.org/A5107984938",
+          "https://openalex.org/A5015222949",
+          "https://openalex.org/A5051476952",
+          "https://openalex.org/A5108070156",
+          "https://openalex.org/A5027097734",
+          "https://openalex.org/A5107407892",
+          "https://openalex.org/A5085473181",
+          "https://openalex.org/A5113682468",
+          "https://openalex.org/A5100727888",
+          "https://openalex.org/A5103690261",
+          "https://html.duckduckgo.com/html/",
+          "https://openalex.org/A5001926460",
+          "https://openalex.org/A5025298964",
+          "https://openalex.org/A5027079961",
+          "https://openalex.org/A5100623121",
+          "https://openalex.org/A5065398802",
+          "https://openalex.org/A5100390675",
+          "https://openalex.org/A5032608262",
+          "https://openalex.org/A5092551150",
+          "https://openalex.org/A5078018187",
+          "https://openalex.org/A5093793553"
+        ]
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h02",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Engineers at Modal Labs working on GPU infrastructure",
+      "gold": [],
+      "error": null,
+      "summary_text": "The strongest leads are Modal staff who authored GPU infrastructure posts: Jonathon Belotti (GPU fleet reliability), Luis Capelo and Colin Weld (GPU memory snapshots), Charles Frye (GPU Glossary and utilization), and Peyton Walters and Joy Liu (RL infrastructure). Akshat Bubna is the CTO. Titles for most authors are not stated, so confirm them via their X profiles or Modal's GitHub and docs contributor lists. Modal's open roles are mostly in New York, with some in San Francisco, so the SF Bay Area is the better fit for you. The Ashby postings listed no named hiring managers. For warm intros, reference their blog posts, such as GPU snapshots and RL post-training, which connect to your LLM fine-tuning and AWS experience.",
+      "leads": [
+        {
+          "name": "Jonathon Belotti",
+          "title": "Author, 'Keeping 20,000 GPUs healthy' (GPU reliability system); role not stated on page",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/gpu-health",
+          "relevance": "Author of the post on Modal's GPU fleet reliability, healthchecking and cloud instance selection across AWS, GCP, Azure and OCI. This is directly GPU infrastructure work. Your AWS internship is a shared point for conversation. X: https://x.com/jonobelotti_IO",
+          "domain": "modal.com",
+          "evidence": "Person listed on this page (structured data): Jonathon Belotti | https://x.com/jonobelotti_IO",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/gpu-health"
+          ],
+          "match_tags": [
+            {
+              "label": "AWS",
+              "kind": "skill"
+            }
+          ],
+          "match_score": 3.17,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 3,
+            "user_fit": 1,
+            "reason": "Modal author of a GPU reliability/health post, so directly on GPU infrastructure. Role isn't stated but the work is clearly infra engineering. Overlap with the user is limited to the broad AI/dev tools field.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Charles Frye",
+          "title": "Author, GPU Glossary and Modal blog (GPU utilization, RL infrastructure)",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/gpu-glossary/contributors",
+          "relevance": "Wrote most of the GPU Glossary and the GPU utilization guide. He works on GPU/ML infrastructure content at Modal and has an X profile (https://x.com/charles_irl). His RL post-training and LLM fine-tuning writing overlaps with your PyTorch fine-tuning projects.",
+          "domain": "modal.com",
+          "evidence": "Charles Frye wrote the majority of the material and takes full responsibility for any errors.",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/gpu-glossary/contributors"
+          ],
+          "match_tags": [],
+          "match_score": 2.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Modal author of the GPU Glossary and posts on GPU utilization and RL infrastructure. Closely related to GPU infrastructure, though the role is more developer-education than pure engineering. Shares the ML/AI field with the user.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Luis Capelo",
+          "title": "Author, GPU Memory Snapshots blog post; role not stated on page",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/gpu-mem-snapshots",
+          "relevance": "Co-author of the GPU memory snapshot (checkpoint/restore) work for cold-start latency on GPU workloads. This is core GPU infrastructure and relevant to LLM serving. X: https://x.com/luiscape",
+          "domain": "modal.com",
+          "evidence": "Person listed on this page (structured data): Luis Capelo | https://x.com/luiscape",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/gpu-mem-snapshots"
+          ],
+          "match_tags": [],
+          "match_score": 1.83,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 3,
+            "user_fit": 1,
+            "reason": "Wrote the GPU memory snapshots post, which is GPU infrastructure work at Modal. Role not stated, but the topic fits. Some overlap in the AI/dev tools industry.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Colin Weld",
+          "title": "Co-author, GPU Memory Snapshots blog post; also gave technical feedback on the GPU Glossary",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/gpu-mem-snapshots",
+          "relevance": "Co-author of the GPU memory snapshots post and a technical reviewer of the glossary, so he works on GPU runtime and infrastructure internals.",
+          "domain": "modal.com",
+          "evidence": "Person listed on this page (structured data): Colin Weld",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/gpu-mem-snapshots"
+          ],
+          "match_tags": [],
+          "match_score": 1.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 3,
+            "user_fit": 1,
+            "reason": "Co-author of the GPU memory snapshots post who also gave technical feedback on the GPU Glossary. Appears to be an engineer on GPU infrastructure. Broad field overlap with the user.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Peyton Walters",
+          "title": "Author, 'Reinforcement learning is an infrastructure problem'; role not stated on page",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/reinforcement-learning-infrastructure-problem",
+          "relevance": "Co-author of the post on multi-node RL post-training infrastructure for LLMs. His work covers trainers, rollout engines and GPU scaling, which matches your LLM fine-tuning and ML engineering interests. X: https://x.com/peywalt",
+          "domain": "modal.com",
+          "evidence": "Person listed on this page (structured data): Peyton Walters | https://x.com/peywalt",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/reinforcement-learning-infrastructure-problem"
+          ],
+          "match_tags": [],
+          "match_score": 0.83,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Wrote about RL infrastructure at Modal, which is adjacent to GPU infrastructure. Role unclear. The RL/ML topic gives some overlap with the user.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Akshat Bubna",
+          "title": "Co-founder & CTO",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/gpu-glossary/contributors",
+          "relevance": "Modal's CTO, so he leads engineering for the GPU platform. He also gave technical feedback on early drafts of the GPU Glossary. He is a senior contact for AI engineering roles at Modal.",
+          "domain": "modal.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/gpu-glossary/contributors"
+          ],
+          "match_tags": [],
+          "match_score": 0.67,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Co-founder and CTO, an executive rather than an individual-contributor engineer. Right company and relevant to infrastructure, but the request did not ask for leaders. Some field overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Joy Liu",
+          "title": "Author, 'Reinforcement learning is an infrastructure problem'; role not stated on page",
+          "company": "Modal",
+          "email": null,
+          "source_url": "https://modal.com/blog/reinforcement-learning-infrastructure-problem",
+          "relevance": "Co-author of the RL post-training infrastructure post, covering large-scale LLM training on GPUs. X: https://x.com/qjoyliu",
+          "domain": "modal.com",
+          "evidence": "Person listed on this page (structured data): Joy Liu | https://x.com/qjoyliu",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://modal.com/blog/reinforcement-learning-infrastructure-problem"
+          ],
+          "match_tags": [],
+          "match_score": 0.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Co-author of the RL infrastructure post at Modal. Adjacent to GPU infrastructure, role unstated. Some overlap through ML/AI.",
+            "useful": true
+          }
+        }
+      ],
+      "latency_s": 27.9,
+      "pages": {
+        "fetched": 22,
+        "ok": 9,
+        "blocked": 12,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://modal.com/gpu-glossary/contributors",
+          "https://modal.com/runtime/speakers",
+          "https://modal.com/blog/reinforcement-learning-infrastructure-problem",
+          "https://modal.com/blog/how-doppel-eliminated-ml-infrastructure-tax-with-modal",
+          "https://modal.com/blog/gpu-health",
+          "https://modal.com/blog/gpu-mem-snapshots",
+          "https://modal.com/blog/gpu-utilization-guide",
+          "https://modal.com/blog/open-source-gpu-glossary",
+          "https://jobs.ashbyhq.com/modal",
+          "https://jobs.ashbyhq.com/modal/8de60620-09bf-4905-910f-a290814a29ee",
+          "https://jobs.ashbyhq.com/modal/0d9c249b-f305-4b0e-b325-3242ac7274e7",
+          "https://jobs.ashbyhq.com/modal/44b57790-528e-4f97-8613-03564316be8a",
+          "https://jobs.ashbyhq.com/modal/3c5c84c6-141d-44d2-8f33-8eaaf067c774",
+          "https://jobs.ashbyhq.com/modal/053ff040-7701-40fb-b349-2f8ea5f870d6",
+          "https://jobs.ashbyhq.com/modal/dd6fe63b-8265-474e-b1f0-fcc1c5a28daf",
+          "https://jobs.ashbyhq.com/modal/a518f2cd-e0c7-4105-9004-d7971f7b1daf",
+          "https://jobs.ashbyhq.com/modal/f3b0e8e8-d7f5-441c-9a83-d7711543f541",
+          "https://jobs.ashbyhq.com/modal/e1915603-d9de-4760-b445-c266a1080499",
+          "https://jobs.ashbyhq.com/modal/9fadb51f-ce11-41b1-84d5-470e66cc8ee9",
+          "https://jobs.ashbyhq.com/modal/cbbbee50-3d3b-4873-8ae8-ff4b885b8e54",
+          "https://jobs.ashbyhq.com/modal/546c9eb1-aaf7-47ba-8e9d-0bcd443b3e94",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 7,
+        "duplicates": 0,
+        "checkable_leads": 7,
+        "grounded_exact": 7,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 7,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 7,
+        "request_match_scores": [
+          3,
+          2,
+          3,
+          3,
+          2,
+          1,
+          2
+        ],
+        "user_fit_scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 6,
+        "verified_useful_leads": 6,
+        "ndcg": 0.959,
+        "source_types": [
+          "blog",
+          "other",
+          "blog",
+          "blog",
+          "blog",
+          "other",
+          "blog"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h03",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Machine learning engineers at Jane Street",
+      "gold": [],
+      "error": null,
+      "summary_text": "The data has no confirmed 'Machine Learning Engineer' titles for named individuals. The leads above are Jane Street blog authors who write on ML topics, and their exact titles are unconfirmed. The GitHub profiles (Clark Gaebel, Kevin Svetlitski) are systems or low-latency engineers, not ML. Jane Street's ML openings are in New York, London and Hong Kong, not the DC or Bay Area. Better searches: Jane Street ML talks or papers (NeurIPS, ICML) with author lists, Jane Street Kaggle competition organizers, UMD alumni at Jane Street, and the Jane Street podcast 'Signals and Threads' guests on ML.",
+      "leads": [
+        {
+          "name": "Alok Puranik",
+          "title": "Blog author, positional encodings for attention in language models",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote a Jane Street post on attention and positional encodings in language models. This overlaps with the user's LLM fine-tuning and PyTorch background. Job title is not stated on the page.",
+          "domain": "janestreet.com",
+          "evidence": "By: Alok Puranik",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 3.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Jane Street blog author on positional encodings for attention in language models. This is an adjacent ML IC role, and the LLM focus overlaps strongly with the user's skills.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Chris Hardin",
+          "title": "Blog author, machine learning on low signal-to-noise data",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote ML posts on training with noisy financial data and SGD batch size. Relevant to the user's PyTorch and model training experience.",
+          "domain": "janestreet.com",
+          "evidence": "By: Chris Hardin",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 2.7,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Jane Street blog author on ML for low signal-to-noise data. Adjacent ML IC role, with some overlap in the broad ML field.",
+            "useful": true
+          }
+        },
+        {
+          "name": "David Wu",
+          "title": "Researcher, machine learning (blog author)",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote several ML posts, including one describing his experience as a researcher at Jane Street. Good contact for the ML team's work and culture.",
+          "domain": "janestreet.com",
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 2.6,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Jane Street ML researcher and blog author. This is a researcher rather than an engineer, so it is adjacent, and the ML field overlaps.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Craig Falls",
+          "title": "Blog author, Kaggle contest on real financial data",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/machine-learning/",
+          "relevance": "Wrote the post announcing Jane Street's Kaggle contest, an ML-focused outreach channel.",
+          "domain": "janestreet.com",
+          "evidence": "By: Craig Falls",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/machine-learning/"
+          ],
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 1.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Jane Street blog author on a Kaggle contest with financial data. The ML involvement is unclear and the post may be dated, so the role fit is vague. Field overlap is loose.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Alex Renda",
+          "title": "Blog author, scaling laws of sequence weighting for language models",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/authors/",
+          "relevance": "Author of the Jane Street study of data weighting scaling laws across in-house and open-weight LMs. Directly relevant to the user's LLM fine-tuning interests.",
+          "domain": "janestreet.com",
+          "evidence": "Alex Renda A study of sequence weighting at scale",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/authors/"
+          ],
+          "match_tags": [],
+          "match_score": 1.3,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Jane Street blog author on scaling laws for language models. Adjacent ML IC role, and the LLM focus aligns strongly with the user's skills.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Stanislaw Maczka",
+          "title": "Blog author, feature engineering for neural networks (Flex Model)",
+          "company": "Jane Street",
+          "email": null,
+          "source_url": "https://blog.janestreet.com/",
+          "relevance": "Wrote about Flex Model, a feature engineering system feeding neural networks in trading strategies. Relevant for ML engineering in production.",
+          "domain": "janestreet.com",
+          "evidence": "By: Stanislaw Maczka",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.janestreet.com/"
+          ],
+          "match_tags": [],
+          "match_score": 0.9,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Jane Street blog author on feature engineering for neural networks. Adjacent ML IC role with moderate overlap in deep learning.",
+            "useful": true
+          }
+        }
+      ],
+      "latency_s": 28.0,
+      "pages": {
+        "fetched": 36,
+        "ok": 20,
+        "blocked": 16,
+        "failed": 0,
+        "needed_js": 0,
+        "urls": [
+          "https://blog.janestreet.com/machine-learning/",
+          "https://blog.janestreet.com/authors/",
+          "https://www.janestreet.com/who-we-are/",
+          "https://blog.janestreet.com/",
+          "https://blog.janestreet.com/archive/",
+          "https://blog.janestreet.com/using-ascii-waveforms-to-test-hardware-designs/",
+          "https://blog.janestreet.com/finding-memory-leaks-with-memtrace/",
+          "https://blog.janestreet.com/tag/machine-learning/",
+          "https://blog.janestreet.com/software-engineering-interviews-are-changing-a-little/",
+          "https://blog.janestreet.com/flex-model-an-event-driven-feature-engineering-system/",
+          "https://blog.janestreet.com/linux-engineering-kernel-reporter-index/",
+          "https://blog.janestreet.com/linux-engineering-depot-fuse-index/",
+          "https://github.com/cgaebel",
+          "https://github.com/Svetlitski",
+          "https://github.com/Xyene",
+          "https://github.com/lamoreauxaj",
+          "https://github.com/quantum5",
+          "https://github.com/hlian",
+          "https://github.com/aalekseyev",
+          "https://github.com/EmeraldShift",
+          "https://job-boards.greenhouse.io/janestreet",
+          "https://www.janestreet.com/join-jane-street/apply/8922042002?gh_jid=8922042002",
+          "https://www.janestreet.com/join-jane-street/apply/8927588002?gh_jid=8927588002",
+          "https://www.janestreet.com/join-jane-street/apply/8648474002?gh_jid=8648474002",
+          "https://www.janestreet.com/join-jane-street/apply/8611307002?gh_jid=8611307002",
+          "https://www.janestreet.com/join-jane-street/apply/7437779002?gh_jid=7437779002",
+          "https://www.janestreet.com/join-jane-street/apply/7449077002?gh_jid=7449077002",
+          "https://www.janestreet.com/join-jane-street/apply/7449190002?gh_jid=7449190002",
+          "https://www.janestreet.com/join-jane-street/apply/7449252002?gh_jid=7449252002",
+          "https://www.janestreet.com/join-jane-street/apply/6802323002?gh_jid=6802323002",
+          "https://www.janestreet.com/join-jane-street/apply/6485460002?gh_jid=6485460002",
+          "https://www.janestreet.com/join-jane-street/apply/8384490002?gh_jid=8384490002",
+          "https://www.janestreet.com/join-jane-street/apply/8594416002?gh_jid=8594416002",
+          "https://www.janestreet.com/join-jane-street/apply/8596771002?gh_jid=8596771002",
+          "https://www.janestreet.com/join-jane-street/apply/8576931002?gh_jid=8576931002",
+          "https://www.janestreet.com/join-jane-street/apply/8576934002?gh_jid=8576934002"
+        ]
+      },
+      "metrics": {
+        "leads": 6,
+        "duplicates": 0,
+        "checkable_leads": 6,
+        "grounded_exact": 6,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 6,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 6,
+        "request_match_scores": [
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "user_fit_scores": [
+          2,
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 5,
+        "verified_useful_leads": 5,
+        "ndcg": 0.935,
+        "source_types": [
+          "blog",
+          "blog",
+          "blog",
+          "blog",
+          "blog",
+          "blog"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h04",
+      "group": "hard",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Robotics researchers at Agility Robotics",
+      "gold": [],
+      "error": null,
+      "summary_text": "No Agility Robotics employees were named in the data. The only people found are Oregon State University researchers whose work is on bipedal and humanoid locomotion, the area Agility's Digit robot works in. Agility has open roles, including Staff Robotics Architect (Simulation, Electrical Hardware, Embedded Systems) and Senior Staff Data Scientist, Robotics, but none list a hiring manager or team member. Better searches would be Agility Robotics engineering blog posts, conference papers (ICRA, IROS, RSS, CoRL) with Agility-affiliated authors, Agility's press or leadership page, and GitHub or arXiv author lists mentioning Agility Robotics. Oregon State's Dynamic Robotics Laboratory is a known collaborator, so its alumni may now work at Agility.",
+      "leads": [
+        {
+          "name": "Alan Fern",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5030052689",
+          "relevance": "Not an Agility Robotics employee per the data. He is a senior researcher in reinforcement learning for bipedal locomotion, and his papers on bipedal locomotion and sim-to-real learning are the kind of work Agility's Digit robot is built around. His RL and ML focus matches your PyTorch and LLM fine-tuning background. He is a likely path to the Agility research community, but the page does not confirm any Agility affiliation.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Alan Fern | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5030052689"
+          ],
+          "match_tags": [],
+          "match_score": 3.0,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Alan Fern is a real Oregon State University researcher (AI/ML), but the listing shows OSU, not Agility Robotics. Wrong company. Some ML overlap with the user.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Jeremy Dao",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5025328125",
+          "relevance": "Not confirmed at Agility Robotics. He works on RL for legged and bipedal locomotion and sim-to-real transfer. His topics overlap with your ML/RL skills, so he is a good contact for the bipedal robotics ML field.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Jeremy Dao | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5025328125"
+          ],
+          "match_tags": [],
+          "match_score": 2.75,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Real researcher at Oregon State University, not shown as being at Agility Robotics. Robotics/learning work gives loose overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Helei Duan",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5081698388",
+          "relevance": "Not confirmed at Agility Robotics. He researches RL-based bipedal locomotion and multi-biped control. This is relevant to ML engineering in robotics, but no Agility link appears on the page.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Helei Duan | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5081698388"
+          ],
+          "match_tags": [],
+          "match_score": 2.5,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Real researcher at Oregon State University, not at Agility Robotics. Robot learning work overlaps loosely with ML.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Mohitvishnu S. Gadde",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5082095955",
+          "relevance": "Not confirmed at Agility Robotics. He works on vision-based humanoid and bipedal locomotion with RL, which matches an ML/AI engineer interest in learned robot control.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Mohitvishnu S. Gadde | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5082095955"
+          ],
+          "match_tags": [],
+          "match_score": 2.25,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Real researcher at Oregon State University, not at Agility Robotics. Loose ML/robotics overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Pranay Dugar",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5006056405",
+          "relevance": "Not confirmed at Agility Robotics. He works on RL for humanoid locomotion and has neural network and applied ML experience, including a past Walmart affiliation, so he overlaps with an industry-oriented ML profile.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Pranay Dugar | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5006056405"
+          ],
+          "match_tags": [],
+          "match_score": 2.0,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Real researcher at Oregon State University, not at Agility Robotics. Loose ML/robotics overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Bikram Pandit",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5092969911",
+          "relevance": "Not confirmed at Agility Robotics. He works on RL for robot control and multi-quadruped manipulation, which fits your ML and RL interests.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Bikram Pandit | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5092969911"
+          ],
+          "match_tags": [],
+          "match_score": 1.75,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Real researcher at Oregon State University, not at Agility Robotics. Loose field overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Bart Van Marum",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5020512218",
+          "relevance": "Not confirmed at Agility Robotics. He works on RL-based whole-body control for humanoid robots, a direct match for learned-control roles in the field.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Bart Van Marum | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5020512218"
+          ],
+          "match_tags": [],
+          "match_score": 1.5,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Real researcher at Oregon State University, not at Agility Robotics. Loose ML/robotics overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Aayam Shrestha",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5111187425",
+          "relevance": "Not confirmed at Agility Robotics. He works on RL for humanoid locomotion and whole-body control, and is likely a junior researcher, so he may be approachable for peer-level contact.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Aayam Shrestha | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5111187425"
+          ],
+          "match_tags": [],
+          "match_score": 1.25,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Real researcher at Oregon State University, not at Agility Robotics. Loose ML/robotics overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Ross L. Hatton",
+          "title": "Researcher",
+          "company": "Oregon State University",
+          "email": null,
+          "source_url": "https://openalex.org/A5076997453",
+          "relevance": "Not confirmed at Agility Robotics. He works on robotic locomotion, control, and geometric mechanics. This is more theoretical and less aligned with your ML/LLM stack, but it is relevant to the locomotion field.",
+          "domain": null,
+          "evidence": "Person listed on this page (structured data): Ross L. Hatton | Researcher | Oregon State University",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5076997453"
+          ],
+          "match_tags": [],
+          "match_score": 1.0,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 0,
+            "reason": "Real researcher at Oregon State University (robotics mechanics), not at Agility Robotics. Little overlap with the user's ML/LLM profile.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 36.4,
+      "pages": {
+        "fetched": 16,
+        "ok": 11,
+        "blocked": 4,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://html.duckduckgo.com/html/",
+          "https://job-boards.greenhouse.io/agilityrobotics",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6208299004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6208303004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6208306004",
+          "https://www.agilityrobotics.com/about/job-post?gh_jid=6127729004",
+          "https://openalex.org/A5030052689",
+          "https://openalex.org/A5076997453",
+          "https://openalex.org/A5025328125",
+          "https://openalex.org/A5081698388",
+          "https://openalex.org/A5092969911",
+          "https://openalex.org/A5082095955",
+          "https://openalex.org/A5006056405",
+          "https://openalex.org/A5020512218",
+          "https://openalex.org/A5034749788",
+          "https://openalex.org/A5111187425"
+        ]
+      },
+      "metrics": {
+        "leads": 9,
+        "duplicates": 0,
+        "checkable_leads": 1,
+        "grounded_exact": 1,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 9,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 9,
+        "request_match_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "user_fit_scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": 1.0,
+        "source_types": [
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "h05",
+      "group": "hard",
+      "mode": "companies",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Small biotech startups hiring software engineers in Baltimore",
+      "gold": [],
+      "error": null,
+      "summary_text": "No small biotech startups hiring software engineers in Baltimore turned up in the scraped data. Ginkgo Bioworks has several software engineering roles, but they are in Boston and Ginkgo is a large public company. Cellarity has one open role in Somerville, MA, and it is not a software role. Personalis pages only listed team and author profiles, with no job openings, so I did not include it. Better searches: 'biotech startup Baltimore MD careers', 'bioinformatics machine learning engineer Baltimore', 'Johns Hopkins spinout biotech software engineer', 'Baltimore Emerging Technology Center biotech companies', 'Fairfax or Rockville MD AI drug discovery startup jobs', and 'Maryland biotech machine learning engineer Greenhouse Lever'.",
+      "leads": [
+        {
+          "name": "Ginkgo Bioworks",
+          "title": "Synthetic biology platform company with automation software, autonomous lab, and biosecurity software teams",
+          "company": "Boston, MA (public company, not a small startup; also has an Emeryville, CA office)",
+          "email": null,
+          "source_url": "https://job-boards.greenhouse.io/ginkgobioworks",
+          "relevance": "Ginkgo has no Baltimore roles in this data; its software engineering openings are in Boston. It is not a small startup. It is the closest match to the user's software background, because Autonomous Lab and Automation Software roles involve scheduling, optimization, and lab automation. Its Biosecurity Software team also hires a full stack engineer. Emeryville, CA is in the Bay Area but no software role there appears in the data. This is a weak fit for the Baltimore and small-startup criteria.",
+          "domain": "ginkgobioworks.com",
+          "evidence": "Ginkgo Bioworks Inc. has 16 open roles on its Greenhouse job board",
+          "verified": true,
+          "sources": [
+            "https://job-boards.greenhouse.io/ginkgobioworks"
+          ],
+          "match_tags": [],
+          "match_score": 2.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 0,
+            "user_fit": 1,
+            "reason": "Ginkgo Bioworks is a real company, but it is a large public company based in Boston, not a small biotech startup in Baltimore. It does have software teams, but it misses the request's size and location. The overlap with the user is limited to the broad biotech/software field and automation software, so user fit is low.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 35.8,
+      "pages": {
+        "fetched": 16,
+        "ok": 9,
+        "blocked": 6,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://job-boards.greenhouse.io/cellarity",
+          "https://job-boards.greenhouse.io/ginkgobioworks",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5241119007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5152834007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5166911007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5167398007",
+          "https://job-boards.greenhouse.io/ginkgobioworks/jobs/5047518007",
+          "https://html.duckduckgo.com/html/",
+          "https://www.personalis.com/team/",
+          "https://www.personalis.com/author/3fo/",
+          "https://www.personalis.com/author/jennyen/",
+          "https://www.personalis.com/author/sboyle/",
+          "https://www.personalis.com/author/tward/",
+          "https://www.personalis.com/author/mattmartin/",
+          "https://www.personalis.com/author/arodriguez/",
+          "https://www.personalis.com/author/cjohnson/"
+        ]
+      },
+      "metrics": {
+        "leads": 1,
+        "duplicates": 0,
+        "checkable_leads": 1,
+        "grounded_exact": 1,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 1,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 1,
+        "request_match_scores": [
+          0
+        ],
+        "user_fit_scores": [
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": 1.0,
+        "source_types": [
+          "other"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    }
+  ]
+}
