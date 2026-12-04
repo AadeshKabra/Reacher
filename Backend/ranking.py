@@ -136,11 +136,12 @@ def _usable(phrase: str) -> bool:
 # The text a lead's tags may come from (pure)
 # ---------------------------------------------------------------------------
 
-def name_windows(name: str, page_norm: str) -> str:
+def name_windows(name: str, page_norm: str, before: int = WINDOW_WORDS, after: int = WINDOW_WORDS) -> str:
     """Words around each mention of the name (first+last within 3 words), joined.
 
     On a directory page with 200 names this keeps only this person's neighbourhood,
-    so one person's bio doesn't tag everyone on the page.
+    so one person's bio doesn't tag everyone on the page. role.py asks for a much
+    narrower window, because a job title sits right next to the name.
     """
     tokens = [t for t in normalize(name).split() if len(t) > 1]
     words = page_norm.split()
@@ -155,7 +156,7 @@ def name_windows(name: str, page_norm: str) -> str:
             hits.append(i)
         if len(hits) >= MAX_MENTIONS:
             break
-    spans = [" ".join(words[max(0, i - WINDOW_WORDS): i + WINDOW_WORDS]) for i in hits]
+    spans = [" ".join(words[max(0, i - before): i + after]) for i in hits]
     return " | ".join(spans)
 
 
@@ -212,10 +213,15 @@ def score_lead(lead: dict, tags: list[dict], position: int, total: int) -> float
     return round(score, 2)
 
 
+ROLE_TIERS = {"match": 0, "likely": 1, "unknown": 2, "conflict": 3}   # role.py status -> sort tier
+
+
 def rank_leads(leads: list[dict], pages, profile: dict | None, companies: bool = False) -> list[dict]:
     """Verified leads with match_tags and match_score, best first. The input order is the LLM's.
 
     companies=True for company leads: industries count, and the name is a company name.
+    When role.py checked the leads, the role status sorts first (right job, then likely,
+    then unknown, then a different job) and the résumé score orders leads within each tier.
     """
     pages_by_url = {
         p.url: normalize(f"{p.title}\n{p.text}") for p in pages
@@ -228,6 +234,7 @@ def rank_leads(leads: list[dict], pages, profile: dict | None, companies: bool =
         tags = match_tags(lead, lead_context(lead, pages_by_url), terms)
         lead["match_tags"] = tags
         lead["match_score"] = score_lead(lead, tags, i, len(leads))
-        scored.append((lead["match_score"], -i, lead))
-    scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
-    return [lead for _s, _i, lead in scored]
+        tier = ROLE_TIERS.get((lead.get("role_check") or {}).get("status"), 0)
+        scored.append((tier, -lead["match_score"], i, lead))
+    scored.sort(key=lambda t: t[:3])
+    return [t[3] for t in scored]

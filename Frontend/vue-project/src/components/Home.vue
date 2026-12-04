@@ -205,7 +205,10 @@
                                                     ? lead.title + ' (not stated on the source page)'
                                                     : lead.title">{{ lead.title }}<span
                                                     v-if="lead.title_confirmed === false"
-                                                    class="lead-unconfirmed"> · unconfirmed</span></p>
+                                                    class="lead-unconfirmed"> · unconfirmed</span><span
+                                                    v-if="lead.role_check && lead.role_check.status === 'conflict'"
+                                                    class="lead-unconfirmed"
+                                                    title="This person's stated job is different from the one you asked for"> · different role</span></p>
                                             <p class="lead-company" v-if="lead.company"
                                                 :title="lead.company">{{ lead.company }}</p>
                                             <ul class="lead-tags" v-if="lead.match_tags && lead.match_tags.length"

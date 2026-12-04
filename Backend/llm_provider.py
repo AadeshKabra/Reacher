@@ -63,6 +63,8 @@ class RoutedPlan(BaseModel):
     """
     mode: Literal["PERSON", "COMPANY", "GENERAL"]
     tasks: list[dict] = []
+    role: str = ""                  # PERSON only: the job the query asks for ("software engineer")
+    role_terms: list[str] = []      # how pages write that job ("SWE", "backend engineer"); role.py checks leads
 
 class Lead(BaseModel):
     name: str

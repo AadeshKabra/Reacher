@@ -34,14 +34,15 @@ flowchart TD
     R2 --> SY
     SY --> V["Verify<br/><i>name on a page we read</i>"]
     V --> E["Employer check<br/><i>works at the named company</i>"]
-    E --> RK["Rank<br/><i>match tags vs résumé</i>"]
+    E --> RC["Role check<br/><i>does the job asked for; never drops</i>"]
+    RC --> RK["Rank<br/><i>role status, then match tags vs résumé</i>"]
     RK --> Z{"Zero leads left?"}
     Z -->|"yes, round 2 unused"| RT["One retry<br/><i>new tasks, synthesize again</i>"]
     Z -->|no| OUT["Answer"]
     RT --> OUT
 
     classDef new fill:#EEEDFE,stroke:#534AB7,color:#3C3489
-    class AS,R2,E,Z,RT new
+    class AS,R2,E,RC,Z,RT new
 ```
 
 All sources run in parallel, each within its own time budget. Blocked pages, robots.txt skips and errors are recorded, never worked around.
@@ -94,6 +95,26 @@ flowchart TD
 ```
 
 The LLM's own `company` field never counts as evidence. `REACHER_EMPLOYER_CHECK=0` turns it off.
+
+## 4b. Role check (`role.py`)
+
+```mermaid
+flowchart TD
+    Q["Router: role + role_terms<br/><i>'software engineer': SWE, software developer, ...</i>"] --> L["Each checked lead"]
+    L --> T1{"Confirmed title has a role term?"}
+    T1 -->|yes| M["match"]
+    T1 -->|no| T2{"Confirmed title is another kind of job?<br/><i>source labels like OpenAlex 'Researcher' don't count</i>"}
+    T2 -->|yes| C["conflict<br/><i>card says 'different role'</i>"]
+    T2 -->|no| T3{"Role term right next to the name?"}
+    T3 -->|yes| M
+    T3 -->|no| T4{"Same kind of title, or the source implies it?<br/><i>GitHub → engineering, OpenAlex → research</i>"}
+    T4 -->|yes| LK["likely"]
+    T4 -->|no| U["unknown"]
+    M & LK & U & C --> RK["Rank: match → likely → unknown → conflict,<br/>résumé score within each group. Nothing dropped."]
+
+    classDef new fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    class Q,T1,T2,T3,T4,M,C,LK,U,RK new
+```
 
 ## 5. Synthesize vs rank
 

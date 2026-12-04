@@ -24,10 +24,12 @@ from scraper import ScrapedPage, scrape_multiple, scrape_with_follow
 from sources import Task, TaskResult, run_tasks
 from sources.web import SEARCH_URL
 from ranking import rank_leads
+from role import RoleQuery, check_roles
 from verify import verify_result
 
 PIPELINE = os.getenv("REACHER_PIPELINE", "sources").strip().lower()
 FOLLOWUP = os.getenv("REACHER_FOLLOWUP", "1").strip().lower() not in ("0", "false", "off", "no")
+ROLE_CHECK = os.getenv("REACHER_ROLE_CHECK", "1").strip().lower() not in ("0", "false", "off", "no")
 EMPLOYER_CHECK = os.getenv("REACHER_EMPLOYER_CHECK", "1").strip().lower() not in ("0", "false", "off", "no")
 
 
@@ -156,7 +158,7 @@ def _merge_pages(first: list[ScrapedPage], second: list[ScrapedPage]) -> list[Sc
 
 
 async def search(query: str, tasks: list[Task], mode: str, resume_text: str, resume_profile,
-                 memory: str, prompt: str | None) -> str:
+                 memory: str, prompt: str | None, role: RoleQuery | None = None) -> str:
     """Sources → synthesize → verify → rank, with E2's two follow-up triggers:
 
     1. assess() says round 1 is thin       → round 2 before synthesis (in gather_results)
@@ -164,8 +166,10 @@ async def search(query: str, tasks: list[Task], mode: str, resume_text: str, res
 
     Either way there is at most one follow-up round per query.
     People queries that name a company also get the employer check (employer.py) after verify,
-    so its drops can fire trigger 2.
+    so its drops can fire trigger 2. People queries that name a job get the role check (role.py),
+    which only reorders.
     """
+    role = role if (ROLE_CHECK and mode == "PERSON") else None
     check_titles = mode != "COMPANY"
     start = time.monotonic()
     info: dict = {}
@@ -173,7 +177,7 @@ async def search(query: str, tasks: list[Task], mode: str, resume_text: str, res
     results = info.get("results", [])
     rule = _employer_rule(query, mode, tasks, results, info.get("round1", len(results)))
     raw = await synthesize_results(query, pages, resume_text, prompt, memory=memory)
-    out = _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule)
+    out = _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule, role=role)
 
     if not FOLLOWUP or _lead_count(out) != 0 or info.get("rounds", 1) >= 2:
         return out
@@ -196,30 +200,32 @@ async def search(query: str, tasks: list[Task], mode: str, resume_text: str, res
         results = results + retry_info.get("results", [])
         rule = _employer_rule(query, mode, tasks, results, info.get("round1", 0))
         raw = await synthesize_results(query, pages, resume_text, prompt, memory=memory)
-        return _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule)
+        return _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule, role=role)
     except Exception as e:      # incl. LLMUnavailableError: the first answer (0 leads) still stands
         print(f"WARNING: zero-lead follow-up failed ({type(e).__name__}); keeping the first answer")
         return out
 
 
-async def plan_tasks(query, resume_profile=None, memory="") -> list[Task]:
-    """Tasks for a query whose mode is already known (the eval, or the classifier fallback)."""
+async def plan_tasks(query, resume_profile=None, memory="") -> tuple[list[Task], RoleQuery | None]:
+    """(tasks, role) for a query whose mode is already known (the eval, or the classifier fallback)."""
+    role = None
     try:
-        _mode, tasks = await route_and_plan(query, profile=resume_profile, memory=memory)
+        _mode, tasks, role = await route_and_plan(query, profile=resume_profile, memory=memory)
     except LLMUnavailableError:
         raise
     except Exception as e:
         print(f"WARNING: planning failed ({type(e).__name__}); using a plain web search")
         tasks = []
-    return tasks or [Task(kind="web_query", target=query[:200], goal="results for the query")]
+    return tasks or [Task(kind="web_query", target=query[:200], goal="results for the query")], role
 
 
-async def find_leads(query, llm, resume_text="", resume_profile=None, memory="", plan=None):
-    """plan: tasks from route_and_plan, when /processQuery already planned. Otherwise planned here."""
+async def find_leads(query, llm, resume_text="", resume_profile=None, memory="", plan=None, role=None):
+    """plan, role: from route_and_plan, when /processQuery already planned. Otherwise planned here."""
     if PIPELINE == "legacy":
         return await _legacy_find_leads(query, llm, resume_text, resume_profile, memory)
-    tasks = plan or await plan_tasks(query, resume_profile, memory)
-    return await search(query, tasks, "PERSON", resume_text, resume_profile, memory, None)
+    if not plan:
+        plan, role = await plan_tasks(query, resume_profile, memory)
+    return await search(query, plan, "PERSON", resume_text, resume_profile, memory, None, role=role)
 
 
 def _employer_rule(query: str, mode: str, tasks, results, trusted: int):
@@ -232,10 +238,12 @@ def _employer_rule(query: str, mode: str, tasks, results, trusted: int):
     return keys, employer.own_hosts(results, keys, trusted)
 
 
-def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule=None) -> str:
-    """Phase 2, the employer check, then Phase 3: keep only leads backed by a fetched page
-    (verify.py), drop people with no evidence they work at the company the query names
-    (employer.py), then rank them against the résumé with grounded match tags (ranking.py).
+def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule=None,
+              role: RoleQuery | None = None) -> str:
+    """Phase 2, the employer and role checks, then Phase 3: keep only leads backed by a fetched
+    page (verify.py), drop people with no evidence they work at the company the query names
+    (employer.py), mark whether each does the job the query asks for (role.py, never drops),
+    then rank them: role status first, then the résumé match (ranking.py).
     Logs counts, never names."""
     out = verify_result(raw, pages, check_titles=check_titles)
     try:
@@ -253,6 +261,11 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule
         print("INFO: employer: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
         if isinstance(report, dict):
             report["employer_dropped"] = counts["dropped"]
+    if role:
+        data["leads"], counts = check_roles(data.get("leads") or [], pages, role)
+        print("INFO: role: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        if isinstance(report, dict):
+            report["role_conflicts"] = counts["conflict"]
     profile = resume_profile.model_dump() if hasattr(resume_profile, "model_dump") else resume_profile
     data["leads"] = rank_leads(data.get("leads") or [], pages, profile, companies=not check_titles)
     tagged = sum(1 for lead in data["leads"] if lead.get("match_tags"))
@@ -263,7 +276,7 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule
 async def find_companies(query, llm, resume_text="", resume_profile=None, memory="", plan=None):
     if PIPELINE == "legacy":
         return await _legacy_find_companies(query, llm, resume_text, resume_profile, memory)
-    tasks = plan or await plan_tasks(query, resume_profile, memory)
+    tasks = plan or (await plan_tasks(query, resume_profile, memory))[0]
     return await search(query, tasks, "COMPANY", resume_text, resume_profile, memory, COMPANY_SYNTHESIZER_PROMPT)
 
 

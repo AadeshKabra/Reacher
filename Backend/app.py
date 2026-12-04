@@ -681,18 +681,19 @@ async def process_query(
 
     # One LLM call both classifies the query and plans its searches.
     try:
-        mode, plan = await route_and_plan(query.message, profile=resume_profile, memory=ctx.text)
+        mode, plan, role = await route_and_plan(query.message, profile=resume_profile, memory=ctx.text)
     except LLMUnavailableError:
         raise
     except Exception as e:
         # Reply didn't match the schema: fall back to the old one-word classifier;
         # find_leads / find_companies then plan on their own.
         print(f"WARNING: route_and_plan failed ({type(e).__name__}); using classifier fallback")
-        mode, plan = await _classify_mode(query.message), None
+        mode, plan, role = await _classify_mode(query.message), None, None
 
     if mode == "PERSON":
         result = await pipeline.find_leads(
-            query.message, llm, resume_text, resume_profile=resume_profile, memory=ctx.text, plan=plan
+            query.message, llm, resume_text, resume_profile=resume_profile, memory=ctx.text,
+            plan=plan, role=role,
         )
     elif mode == "COMPANY":
         result = await pipeline.find_companies(

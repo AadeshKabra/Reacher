@@ -1,6 +1,7 @@
 import json
 from llm_provider import claude_code_invoke, PlanResponse, RoutedPlan, SynthesisResponse
 from resume_profile import format_resume_profile
+from role import RoleQuery, parse_role
 from sources import Task, parse_tasks
 
 PLANNER_PROMPT = """You are a research planner for FINDING PEOPLE for cold outreach.
@@ -126,9 +127,20 @@ RULES:
 - Use RECENT QUERIES only to understand follow-ups (e.g. "narrow it down to Seattle"); otherwise plan for the current query.
 - Prefer warm paths from the profile when they fit (shared school, past employers, tech stack): put them in hints.
 
+STEP 3. PERSON queries only: name the ROLE the query asks for, so Reacher can check each person's job.
+- role: the job, in a few plain words ("software engineer", "machine learning engineer", "recruiter",
+  "engineering manager", "security engineer", "founder"). "" if the query asks for no particular job
+  ("people at Stripe", "UMD alumni at Google"), and always "" for COMPANY and GENERAL.
+- role_terms: 3-8 short phrases a team page, blog byline or profile would use for that job, most
+  specific first, including common abbreviations and closely related titles
+  (software engineer -> ["software engineer", "SWE", "software developer", "backend engineer",
+  "frontend engineer", "full stack engineer"]). Not single generic words like "engineer" or "manager".
+
 EXAMPLE
 Query: "ML engineers at Nvidia who went to UMD"
-{{"mode": "PERSON", "tasks": [
+{{"mode": "PERSON", "role": "machine learning engineer",
+  "role_terms": ["machine learning engineer", "ML engineer", "deep learning engineer", "applied scientist", "AI engineer"],
+  "tasks": [
   {{"kind": "openalex", "target": "NVIDIA", "goal": "UMD alumni now publishing at NVIDIA", "hints": ["University of Maryland"]}},
   {{"kind": "github_org", "target": "NVIDIA", "goal": "engineers on NVIDIA's ML repos", "hints": ["machine learning"]}},
   {{"kind": "company_site", "target": "developer.nvidia.com", "goal": "engineering blog authors on ML", "hints": ["machine learning"]}},
@@ -138,6 +150,8 @@ Query: "ML engineers at Nvidia who went to UMD"
 Respond with ONLY valid JSON, no markdown:
 {{
   "mode": "PERSON" | "COMPANY" | "GENERAL",
+  "role": "..." or "",
+  "role_terms": ["..."],
   "tasks": [
     {{"kind": "company_site" | "job_board" | "openalex" | "github_org" | "web_query", "target": "...", "goal": "...", "hints": ["..."]}}
   ]
@@ -151,10 +165,11 @@ USER PROFILE (structured):
 {memory}"""
 
 
-async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[str, list[Task]]:
+async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[str, list[Task], RoleQuery | None]:
   """One LLM call that classifies the query and, for PERSON/COMPANY, plans source tasks.
 
-  Replaces the separate classifier call. Returns (mode, tasks); tasks is [] for GENERAL.
+  Replaces the separate classifier call. Returns (mode, tasks, role); tasks is [] for GENERAL,
+  role is None unless a PERSON query asks for a particular job (role.py checks leads against it).
   Invalid tasks are dropped one by one (sources.parse_tasks).
   """
   result = await claude_code_invoke(
@@ -167,7 +182,8 @@ async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[s
       schema=RoutedPlan,
   )
   tasks = [] if result.mode == "GENERAL" else parse_tasks(result.tasks)
-  return result.mode, tasks
+  role = parse_role(result.role, result.role_terms) if result.mode == "PERSON" else None
+  return result.mode, tasks, role
 
 
 SYNTHESIZER_PROMPT = """

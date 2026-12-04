@@ -320,6 +320,15 @@ The hard eval (h04) showed verify only proves a name is on a fetched page, not t
 - Leads without evidence are dropped; the log shows `employer: own site N, record N, wording N, dropped N` and the eval report gets `employer_dropped`. If everything is dropped, trigger 2 (zero leads) can fire.
 - `REACHER_EMPLOYER_CHECK=0` turns it off. Tests: `eval/test_employer.py` (13).
 
+### Role check (`role.py`, added 2026-12-01)
+
+Every eval lead for "SWE engineers from UMD at Meta" was a real Meta *researcher* (request match 1/3): nothing checked the job. Now:
+
+- **The router names the role** in the same LLM call: `role` ("software engineer") and `role_terms` (["SWE", "software developer", "backend engineer", ...]). `""` when the query asks for no particular job; PERSON queries only.
+- **Each lead gets a status** from pages Reacher read, in this order: confirmed title contains a role term → `match`; confirmed title is clearly another kind of job (job families in `role.FAMILIES`) → `conflict`; a role term within a few words of the name → `match`; confirmed title is the same kind of job → `likely`; the source implies the work (GitHub → engineering, OpenAlex → research) → `likely`; else `unknown`. Labels a source writes for everyone (OpenAlex's "Researcher") are not titles and never conflict.
+- **Nothing is dropped** (decided 2026-12-01): `rank_leads` sorts by status first (match, likely, unknown, conflict), then by the résumé score. Conflicts show "· different role" on the card. Log: `role: match N, likely N, unknown N, conflict N`; the report gets `role_conflicts`.
+- `REACHER_ROLE_CHECK=0` turns it off. Tests: `eval/test_role.py` (15).
+
 ## Orchestrator and parallel agents (Phase 6, later)
 
 **Question (2026-11-28):** could an orchestrator agent start several browser agents that browse in parallel to find results?

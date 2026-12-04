@@ -274,7 +274,7 @@ def _search_with(first_leads, *, rounds=1, new_tasks=None, new_pages=None, plan_
 
     saved = pipeline.collect_pages, pipeline.synthesize_results, pipeline._finalize, followup.plan_followup
     pipeline.collect_pages, pipeline.synthesize_results = fake_collect, fake_synth
-    pipeline._finalize = lambda raw, pages, profile, check_titles, employer_rule=None: raw
+    pipeline._finalize = lambda raw, pages, profile, check_titles, **checks: raw
     followup.plan_followup = fake_plan
     try:
         out = asyncio.run(pipeline.search("q", [Task(kind="company_site", target="x.com")],
