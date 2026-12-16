@@ -8,6 +8,7 @@ from browser_use.agent.service import Agent
 from browser_use.agent.views import AgentOutput
 from browser_use.browser.browser import BrowserConfig
 from llm_provider import get_agent_llm, claude_code_invoke, LLMUnavailableError
+from sources.images import clean_image_url
 from langchain_core.messages import BaseMessage
 from collections import deque
 from threading import Lock
@@ -713,6 +714,8 @@ async def process_query(
     for lead in leads:
         if isinstance(lead, dict):
             lead["domain"] = _clean_domain(lead.get("domain"))
+            lead["image"] = clean_image_url(lead.get("image"))     # the browser loads it directly
+            lead["image_kind"] = lead.get("image_kind") if lead["image"] and lead.get("image_kind") in ("logo", "photo") else None
     kept = apply_exclusions(leads, ctx.facts)
     if len(kept) != len(leads):
         print(f"INFO: exclusions removed {len(leads) - len(kept)} lead(s)")   # count only, no names

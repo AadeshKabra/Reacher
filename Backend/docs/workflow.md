@@ -35,14 +35,15 @@ flowchart TD
     SY --> V["Verify<br/><i>name on a page we read</i>"]
     V --> E["Employer check<br/><i>works at the named company</i>"]
     E --> RC["Role check<br/><i>does the job asked for; never drops</i>"]
-    RC --> RK["Rank<br/><i>role status, then match tags vs résumé</i>"]
-    RK --> Z{"Zero leads left?"}
+    RC --> RK["Rank<br/><i>role match first, conflicts last, then match tags vs résumé</i>"]
+    RK --> IM["Card images<br/><i>logo from the company's own site,<br/>photo from the person's own page</i>"]
+    IM --> Z{"Zero leads left?"}
     Z -->|"yes, round 2 unused"| RT["One retry<br/><i>new tasks, synthesize again</i>"]
     Z -->|no| OUT["Answer"]
     RT --> OUT
 
     classDef new fill:#EEEDFE,stroke:#534AB7,color:#3C3489
-    class AS,R2,E,RC,Z,RT new
+    class AS,R2,E,RC,Z,RT,IM new
 ```
 
 All sources run in parallel, each within its own time budget. Blocked pages, robots.txt skips and errors are recorded, never worked around.

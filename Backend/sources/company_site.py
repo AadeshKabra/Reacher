@@ -34,6 +34,7 @@ except ImportError:          # optional: falls back to BeautifulSoup text
 
 from sources.base import Found, PersonRecord, Task, TaskResult
 from sources.client import PER_HOST, Resp, Site, new_client
+from sources.images import page_images
 
 
 BUDGET_S = 25.0              # whole task, including domain lookup
@@ -48,6 +49,8 @@ MAX_SITEMAP_BYTES = 5_000_000
 MAX_TEXT = 15_000            # characters of page text kept per page
 MIN_TEXT = 300               # below this, trafilatura probably dropped a name grid: use plain text
 MAIN_TEXT_ENOUGH = 2_000     # main text this long is trusted even if the plain text is longer
+THIN_WORDS = 200             # fewer words than this from a page: try its Markdown copy
+MAX_MARKDOWN_BYTES = 1_000_000
 
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 
@@ -414,6 +417,47 @@ def choose_text(main: str, plain: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Markdown copies (pure)
+# ---------------------------------------------------------------------------
+# Some sites publish a Markdown copy of each page for AI tools and announce it in the HTML:
+#   <link rel="alternate" type="text/markdown" href=".../people-a-d.md">
+# NVIDIA's research "people" directories load their names with JavaScript, so the HTML gave
+# Reacher ~140 words of menus; the .md copy lists every researcher with a profile link
+# (checked 2026-12-04). Reading it needs no browser and no LLM.
+
+def markdown_alternate(html: str, page_url: str, domain: str) -> str | None:
+    """URL of the page's own Markdown copy, if the HTML declares one on the same site."""
+    soup = BeautifulSoup(html, "html.parser")
+    for link in soup.find_all("link", href=True):
+        rel = link.get("rel") or []
+        rels = {r.lower() for r in (rel if isinstance(rel, list) else rel.split())}
+        if "alternate" not in rels or (link.get("type") or "").lower().split(";")[0].strip() != "text/markdown":
+            continue
+        url = urldefrag(urljoin(page_url, link["href"].strip()))[0]
+        if urlparse(url).scheme in ("http", "https") and same_site(url, domain):
+            return url
+    return None
+
+
+_MD_LINK = re.compile(r"!?\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+\"[^\"]*\")?\s*\)")
+
+
+def markdown_text(md: str) -> str:
+    """Plain text from Markdown, keeping link targets next to their text:
+    '#### [Timo Aila](https://research.nvidia.com/person/timo-aila)' ->
+    'Timo Aila (https://research.nvidia.com/person/timo-aila)'. Images are dropped."""
+    lines = []
+    for line in md.splitlines():
+        line = _MD_LINK.sub(lambda m: "" if m.group(0).startswith("!")
+                            else f"{m.group(1)} ({m.group(2)})" if m.group(1) else m.group(2), line)
+        line = re.sub(r"^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+", "", line)   # headings, quotes, list marks
+        line = re.sub(r"(\*\*|__|`)", "", line).strip()                  # bold, code marks
+        if line:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
 # Steps that need the network
 # ---------------------------------------------------------------------------
 
@@ -530,6 +574,20 @@ async def crawl(site: Site, start: list[str], domain: str, hints: list[str],
     return links
 
 
+async def _markdown_copy(site: Site, html: str, page_url: str, domain: str) -> str | None:
+    """Text of the page's declared Markdown copy (the caller appends it to the page text).
+
+    Fetched through site.get, so robots.txt, the per-host limit and the deadline apply.
+    The lead still cites the HTML page: it's the same content, and the page people open."""
+    url = markdown_alternate(html, page_url, domain)
+    if not url:
+        return None
+    r = await site.get(url, max_bytes=MAX_MARKDOWN_BYTES)
+    if r is None or r.status != 200 or r.truncated or "html" in r.content_type:
+        return None                       # an HTML reply means the .md URL isn't really Markdown
+    return markdown_text(r.text)[:MAX_TEXT] or None
+
+
 async def _run(site: Site, task: Task, result: TaskResult) -> None:
     domain = await resolve_domain(site, task.target)
     if not domain:
@@ -592,7 +650,16 @@ async def _run(site: Site, task: Task, result: TaskResult) -> None:
         if r.status >= 400:
             continue
         title, text, people = extract_page(html, r.url)
-        result.found.append(Found(url=r.url, source="crawl", title=title, text=text))
+        if len(text.split()) < THIN_WORDS:
+            # Keep both, don't compare lengths: a name list is short (31 NVIDIA researchers =
+            # 100 words with links) yet worth more than 142 words of menus. Markdown first,
+            # because the synthesizer reads only the first 3,000 characters of a page.
+            md = await _markdown_copy(site, html, r.url, domain)
+            if md:
+                text = f"{md}\n\n{text}"[:MAX_TEXT]
+        imgs = page_images(html, r.url)
+        result.found.append(Found(url=r.url, source="crawl", title=title, text=text,
+                                  logo=imgs.logo, photo=imgs.photo))
         for person in people:
             result.found.append(Found(url=r.url, source="crawl", title=title, person=person))
 

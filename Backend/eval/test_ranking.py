@@ -5,7 +5,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from ranking import (
-    location_terms, match_tags, name_windows, profile_terms, rank_leads, school_terms,
+    _topic_variants, lead_context, location_terms, match_tags, name_windows, owns_page,
+    profile_terms, rank_leads, school_terms,
 )
 from scraper import ScrapedPage
 from verify import normalize
@@ -122,6 +123,51 @@ def test_industries_only_for_company_leads():
     people = match_tags(lead("A B", "u"), text, profile_terms(PROFILE))
     companies = match_tags(lead("Acme", "u"), text, profile_terms(PROFILE, include_industries=True))
     assert people == [] and companies == [{"label": "Artificial Intelligence", "kind": "topic"}]
+
+
+# --- topic spellings and own pages (2026-12-04, p01 Kyle Kranen) --------------------
+
+def test_topic_variants_cover_plural_and_llm():
+    v = _topic_variants("large language models")
+    assert {"large language models", "large language model", "llm", "llms"} <= set(v)
+    assert _topic_variants("AWS") == ["aws"]                       # short words keep their s
+    assert "agent" in _topic_variants("agents")
+    assert "clas" not in _topic_variants("class")                   # "ss" is not a plural
+
+
+def test_llm_on_page_tags_large_language_models():
+    tags = match_tags(lead("A B", "u"), normalize("Applying mixture of experts in LLM architectures"),
+                      profile_terms(PROFILE))
+    assert {"label": "large language models", "kind": "topic"} in tags
+
+
+def test_owns_page():
+    assert owns_page("Kyle Kranen", normalize("Author: Kyle Kranen | NVIDIA Technical Blog"))
+    assert owns_page("Jon Janzen", normalize("bigfootjon (Jon Janzen) · GitHub"))
+    assert not owns_page("Kyle Kranen", normalize("NVIDIA Technical Blog"))
+    assert not owns_page("Kyle Kranen", normalize("Kyle's posts"))       # first name only
+    assert not owns_page("Cher", normalize("Cher | Team"))               # one-word names never
+
+
+AUTHOR = page("https://blog.x.com/author/kk",
+              "Posts by Kyle Kranen. " + "filler " * 100 + "Applying mixture of experts in LLM architectures.",
+              title="Author: Kyle Kranen | X Blog")
+
+
+def test_own_page_is_read_beyond_the_window():
+    norm = normalize(f"{AUTHOR.title}\n{AUTHOR.text}")
+    l = lead("Kyle Kranen", AUTHOR.url)
+    assert "llm" not in name_windows("Kyle Kranen", norm)                 # past the 60-word window
+    assert "llm" in lead_context(l, {AUTHOR.url: norm}, {AUTHOR.url: normalize(AUTHOR.title)})
+    ranked = rank_leads([l], [AUTHOR], PROFILE)
+    assert {"label": "large language models", "kind": "topic"} in ranked[0]["match_tags"]
+
+
+def test_shared_page_still_uses_the_window():
+    # Same text, but the title names nobody: a directory or post, so only the window counts.
+    shared = page(AUTHOR.url, AUTHOR.text, title="X Blog")
+    ranked = rank_leads([lead("Kyle Kranen", shared.url)], [shared], PROFILE)
+    assert ranked[0]["match_tags"] == []
 
 
 def test_locations_inside_school_names_are_not_places():

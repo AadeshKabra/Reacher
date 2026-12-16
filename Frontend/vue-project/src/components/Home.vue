@@ -188,14 +188,15 @@
                                 <article v-for="(lead, j) in msg.leads" :key="j" class="lead-card"
                                     :class="{ open: expandedLead === leadKey(i, j) }">
                                     <header class="lead-head">
-                                        <div class="lead-avatar" :class="{ 'has-logo': logoShown(lead) }"
+                                        <div class="lead-avatar"
+                                            :class="{ 'has-logo': avatarShown(lead), 'has-photo': avatarShown(lead) && avatarIsPhoto(lead) }"
                                             aria-hidden="true">
-                                            <img v-if="logoUrl(lead) && !logoFailed.has(lead.domain)"
-                                                v-show="logoShown(lead)" :src="logoUrl(lead)" alt="" width="28"
-                                                height="28" loading="lazy" referrerpolicy="no-referrer"
-                                                @load="onLogoLoad(lead.domain, $event)"
-                                                @error="markLogoFailed(lead.domain)" />
-                                            <template v-if="!logoShown(lead)">{{ leadInitials(lead.name) }}</template>
+                                            <img v-if="avatarUrl(lead)" :key="avatarUrl(lead)"
+                                                v-show="avatarShown(lead)" :src="avatarUrl(lead)" alt="" width="28"
+                                                height="28" referrerpolicy="no-referrer"
+                                                @load="onImageLoad(avatarUrl(lead), $event)"
+                                                @error="markImageFailed(avatarUrl(lead))" />
+                                            <template v-if="!avatarShown(lead)">{{ leadInitials(lead.name) }}</template>
                                         </div>
                                         <div class="lead-id">
                                             <h3 class="lead-name" :title="lead.name || 'Unnamed contact'">{{ lead.name
@@ -414,33 +415,52 @@ function leadInitials(name) {
     return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
-// --- Company logos ---
-// The browser loads the favicon straight from Google's favicon service; nothing is stored.
-// Google answers an unknown domain with a tiny 16px globe, so anything under 32px counts as no logo.
+// --- Lead images ---
+// In order: lead.image (a logo or photo the backend took from the lead's own source page,
+// sources/images.py), then the company favicon from Google's favicon service, then initials.
+// The browser loads them directly; nothing is stored. An image that fails or is under 32px
+// (Google's globe for unknown domains, tracking pixels) moves the card to the next choice.
+// No loading="lazy" on these: the <img> stays display:none (v-show) until it loads, and
+// Chrome never fetches a lazy image that isn't rendered, so @load never fired (2026-12-15).
 const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
-const logoLoaded = ref(new Set());
-const logoFailed = ref(new Set());
+const imageLoaded = ref(new Set());
+const imageFailed = ref(new Set());
 
-function logoUrl(lead) {
+function faviconUrl(lead) {
     const d = typeof lead?.domain === 'string' ? lead.domain.trim().toLowerCase() : '';
     if (!DOMAIN_RE.test(d)) return '';
     return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=128`;
 }
 
-function logoShown(lead) {
-    return !!logoUrl(lead) && logoLoaded.value.has(lead.domain) && !logoFailed.value.has(lead.domain);
+function sourceImageUrl(lead) {
+    const u = typeof lead?.image === 'string' ? lead.image : '';
+    return u.startsWith('https://') ? u : '';
 }
 
-function onLogoLoad(domain, event) {
+function avatarUrl(lead) {
+    return [sourceImageUrl(lead), faviconUrl(lead)].find(u => u && !imageFailed.value.has(u)) || '';
+}
+
+function avatarIsPhoto(lead) {
+    const u = avatarUrl(lead);
+    return !!u && u === sourceImageUrl(lead) && lead.image_kind === 'photo';
+}
+
+function avatarShown(lead) {
+    const u = avatarUrl(lead);
+    return !!u && imageLoaded.value.has(u);
+}
+
+function onImageLoad(url, event) {
     if (event.target.naturalWidth < 32) {
-        markLogoFailed(domain);
+        markImageFailed(url);
         return;
     }
-    logoLoaded.value = new Set(logoLoaded.value).add(domain);
+    imageLoaded.value = new Set(imageLoaded.value).add(url);
 }
 
-function markLogoFailed(domain) {
-    logoFailed.value = new Set(logoFailed.value).add(domain);
+function markImageFailed(url) {
+    imageFailed.value = new Set(imageFailed.value).add(url);
 }
 
 function hasAllowedExtension(filename) {
@@ -1795,6 +1815,13 @@ main::-webkit-scrollbar-button {
     width: 28px;
     height: 28px;
     object-fit: contain;
+}
+
+/* A person's photo fills the circle; logos stay small and uncropped */
+.lead-avatar.has-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .lead-id {

@@ -85,6 +85,8 @@ class Found:
     text: str = ""                  # main page text, filled in by the fetcher
     person: PersonRecord | None = None
     fetched: bool = True            # False for search snippets: the page itself was never read
+    logo: str | None = None         # the site's own logo (sources/images.py), https only
+    photo: str | None = None        # a picture of one person: GitHub avatar, or og:image on their own page
 
 
 @dataclass

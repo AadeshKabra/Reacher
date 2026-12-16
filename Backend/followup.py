@@ -32,6 +32,7 @@ from urllib.parse import urlparse
 from pydantic import BaseModel
 
 from llm_provider import claude_code_invoke
+from planner import drop_job_boards
 from sources import Task, TaskResult, parse_tasks
 
 # "Enough evidence" thresholds. Round 1 is enough when it found at least MIN_PEOPLE distinct
@@ -216,7 +217,8 @@ Round 1 ran the tasks below. {reason} Plan up to {max_tasks} NEW tasks for one m
 
 TASK KINDS (same as round 1):
 - company_site: crawl a company's site or blog host. target = domain ("nvidia.com", "blog.cloudflare.com") or name.
-- job_board: the company's Greenhouse/Lever/Ashby board. target = company name.
+- job_board: the company's Greenhouse/Lever/Ashby board; names no people. target = company name.
+  For people queries only when the query asks about hiring or jobs.
 - openalex: researchers who published with a company or school. target = institution name;
   hints = research topics or ONE school.
 - github_org: contributors to a GitHub org's repos. target = exact org login ("NVIDIA", "facebookresearch");
@@ -261,7 +263,7 @@ async def llm_followup(query: str, mode: str, results: list[TaskResult], memory:
     tried = {_key(r.task.kind, r.task.target) for r in results}
     limited = {r.task.kind for r in results if r.error == RATE_LIMITED}
     out = []
-    for task in parse_tasks(reply.tasks):
+    for task in drop_job_boards(parse_tasks(reply.tasks), mode, query):
         key = _key(task.kind, task.target)
         if task.kind in limited or key in tried:
             continue

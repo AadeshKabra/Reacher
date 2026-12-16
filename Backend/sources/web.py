@@ -23,6 +23,7 @@ from bs4 import BeautifulSoup
 from sources.base import Found, Task, TaskResult
 from sources.client import Site, new_client
 from sources.company_site import extract_page, is_blocked
+from sources.images import page_images
 
 SEARCH_URL = "https://html.duckduckgo.com/html/"
 BUDGET_S = 20.0
@@ -106,7 +107,9 @@ async def _run(site: Site, task: Task, result: TaskResult) -> None:
             result.blocked.append(page.url)
             continue
         page_title, text, people = extract_page(page.text, page.url)
-        result.found.append(Found(url=page.url, source="web", title=page_title or title, text=text))
+        imgs = page_images(page.text, page.url)
+        result.found.append(Found(url=page.url, source="web", title=page_title or title, text=text,
+                                  logo=imgs.logo, photo=imgs.photo))
         for person in people:
             result.found.append(Found(url=page.url, source="web", title=page_title or title, person=person))
         read.add(url)

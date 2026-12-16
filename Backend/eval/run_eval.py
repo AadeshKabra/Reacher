@@ -224,6 +224,12 @@ user_fit (0-2): how good a contact is this for THIS USER, given their profile?
   0 = no meaningful overlap with the profile.
 {user_fit_rule}
 
+found: facts a code check read on the result's own fetched source pages, in the text
+  around the person's name (e.g. "UMD (school)" means the page ties them to UMD). Treat
+  them as true facts about the result and use them for both scores: a school or past
+  company the request asks for counts toward request_match, one shared with the user
+  counts toward user_fit. "found: -" means nothing was found, NOT that the fact is false.
+
 Judge only from the information given. Do not reward having an email. Ignore which
 results come first.
 
@@ -272,6 +278,18 @@ def ndcg(gains: list[float], k: int = 10) -> float | None:
     return round(dcg(gains) / ideal, 3) if ideal > 0 else None
 
 
+def found_facts(lead: dict) -> str:
+    """The lead's match tags as the judge sees them: "UMD (school), Software Engineer (role)".
+
+    Tags come from ranking.py, which reads them in code from the source pages Reacher fetched,
+    so they are evidence, not the pipeline's opinion. Without them the judge only saw name,
+    title, company and URL, and scored OpenAlex alumni "no UMD link" even when Reacher had
+    found the affiliation (a01, 2026-12-04)."""
+    tags = lead.get("match_tags") or []
+    parts = [f"{t['label']} ({t['kind']})" for t in tags if t.get("label") and t.get("kind")]
+    return ", ".join(parts) or "-"
+
+
 async def judge_leads(query: str, mode: str, profile: dict | None, leads: list[dict]) -> None:
     """Attach `judge` {fabricated, request_match, user_fit, reason} to each lead (mutates in place)."""
     from llm_provider import claude_code_invoke
@@ -281,10 +299,12 @@ async def judge_leads(query: str, mode: str, profile: dict | None, leads: list[d
         return
     lines = []
     for i, lead in enumerate(leads):
-        # The pipeline's own "relevance" text is left out on purpose so it can't sway the judge.
+        # The pipeline's own "relevance" text and role_check verdict are left out on purpose so
+        # they can't sway the judge. Match tags go in: they are facts read from fetched pages.
         lines.append(
             f"[{i}] name: {lead.get('name', '')} | title: {lead.get('title', '')} | "
-            f"company: {lead.get('company', '')} | source: {lead.get('source_url', '')}"
+            f"company: {lead.get('company', '')} | source: {lead.get('source_url', '')} | "
+            f"found: {found_facts(lead)}"
         )
     entity = "person" if mode == "people" else "company"
     result = await claude_code_invoke(

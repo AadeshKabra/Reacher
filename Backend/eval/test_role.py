@@ -112,17 +112,46 @@ def test_check_roles_marks_and_never_drops():
 
 def test_rank_puts_conflicts_last_even_with_a_better_resume_match():
     profile = {"schools": ["University of Maryland"]}
-    pg = page("https://x.com/t", "Jane Doe Recruiter UMD alumna. John Roe Software Engineer.")
+    pg = [page("https://x.com/jane", "Jane Doe, Recruiter, UMD alumna."),
+          page("https://x.com/john", "John Roe, Software Engineer.")]
     leads = [
-        {**lead("Jane Doe", "https://x.com/t", "Recruiter", True), "role_check": {"status": "conflict", "via": "title"}},
-        {**lead("John Roe", "https://x.com/t", "Software Engineer", True), "role_check": {"status": "match", "via": "title"}},
+        {**lead("Jane Doe", "https://x.com/jane", "Recruiter", True), "role_check": {"status": "conflict", "via": "title"}},
+        {**lead("John Roe", "https://x.com/john", "Software Engineer", True), "role_check": {"status": "match", "via": "title"}},
     ]
-    ranked = rank_leads(leads, [pg], profile)
+    ranked = rank_leads(leads, pg, profile)
     assert [l["name"] for l in ranked] == ["John Roe", "Jane Doe"]
     assert ranked[1]["match_score"] > ranked[0]["match_score"]        # UMD tag, still last
     # Without role checks the résumé score decides, as before.
-    plain = rank_leads([{k: v for k, v in l.items() if k != "role_check"} for l in leads], [pg], profile)
+    plain = rank_leads([{k: v for k, v in l.items() if k != "role_check"} for l in leads], pg, profile)
     assert plain[0]["name"] == "Jane Doe"
+
+
+def test_unknown_with_better_resume_match_beats_likely():
+    # p01 (2026-12-04): a blog author with no title on the page ("unknown") sank below
+    # every "likely" lead. Now only conflicts form their own tier.
+    profile = {"schools": ["University of Maryland"]}
+    pages = [page("https://x.com/jane", "Jane Doe, UMD alumna, writes about inference."),
+             page("https://x.com/john", "John Roe works on the compiler.")]
+    leads = [
+        {**lead("John Roe", "https://x.com/john"), "role_check": {"status": "likely", "via": "source"}},
+        {**lead("Jane Doe", "https://x.com/jane"), "role_check": {"status": "unknown", "via": ""}},
+    ]
+    ranked = rank_leads(leads, pages, profile)
+    assert [l["name"] for l in ranked] == ["Jane Doe", "John Roe"]
+
+
+def test_proven_role_beats_shared_school():
+    # a01 (2026-12-04): the one proven Meta SWE must outrank UMD researchers with no title.
+    profile = {"schools": ["University of Maryland"]}
+    pages = [page("https://x.com/jane", "Jane Doe, UMD alumna, publishes on vision."),
+             page("https://x.com/john", "John Roe works on the compiler.")]
+    leads = [
+        {**lead("Jane Doe", "https://x.com/jane"), "role_check": {"status": "unknown", "via": ""}},
+        {**lead("John Roe", "https://x.com/john"), "role_check": {"status": "match", "via": "nearby"}},
+    ]
+    ranked = rank_leads(leads, pages, profile)
+    assert [l["name"] for l in ranked] == ["John Roe", "Jane Doe"]
+    assert ranked[1]["match_score"] > ranked[0]["match_score"]          # UMD scores more, still second
 
 
 # --- pipeline wiring ------------------------------------------------------------------

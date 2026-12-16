@@ -30,6 +30,7 @@ EVIDENCE_BONUS = 0.5
 LLM_ORDER_BONUS = 2.0
 WINDOW_WORDS = 60          # words kept on each side of a name mention
 MAX_MENTIONS = 3           # name mentions per page used for the window
+OWN_PAGE_WORDS = 800       # on the person's own page (title names them), read this much of it
 
 # Short names people and pages use for schools. Keys are normalized school names.
 SCHOOL_ALIASES = {
@@ -51,7 +52,8 @@ SCHOOL_LABELS = {"university of maryland": "UMD", "massachusetts institute of te
                  "university of southern california": "USC", "university of texas at austin": "UT Austin"}
 
 # Both spellings of common role words, so "ML Engineer" on a page matches "Machine Learning Engineer".
-_SYNONYMS = [("machine learning", "ml"), ("artificial intelligence", "ai"), ("software engineer", "swe")]
+_SYNONYMS = [("machine learning", "ml"), ("artificial intelligence", "ai"), ("software engineer", "swe"),
+             ("large language model", "llm")]
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +68,41 @@ def _variants(phrase: str) -> list[str]:
             out.add(f" {norm} ".replace(f" {long} ", f" {short} ").strip())
         if f" {short} " in f" {norm} ":
             out.add(f" {norm} ".replace(f" {short} ", f" {long} ").strip())
-    return [v for v in out if v]
+    # Fixed order (the phrase itself first): a set's order changes between runs, which made
+    # role.parse_role keep different terms under its MAX_TERMS cap from run to run.
+    return [v for v in sorted(out, key=lambda v: (v != norm, v)) if v]
+
+
+def _other_number(phrase: str) -> str:
+    """The plural or singular of the last word: 'large language models' <-> 'large language model',
+    'llm' -> 'llms'. Plain s only. An s is never removed from a short word ('aws', 'gas') or
+    from 'ss' ('class')."""
+    head, _, last = phrase.rpartition(" ")
+    if not last:
+        return phrase
+    if last.endswith("s"):
+        if len(last) <= 3 or last.endswith("ss"):
+            return phrase
+        other = last[:-1]
+    else:
+        other = last + "s"
+    return f"{head} {other}".strip()
+
+
+def _topic_variants(phrase: str) -> list[str]:
+    """Skill and topic spellings: _variants of the phrase and of its other number, plus their plurals.
+    'large language models' -> [..., 'large language model', 'llm', 'llms']. Not used for roles:
+    role.py caps its terms, and extra forms would push real ones out."""
+    norm = normalize(phrase)
+    if not _usable(norm):
+        return []          # "Go", "C++": no "gos" or "cs" either
+    out: list[str] = []
+    for form in dict.fromkeys([norm, _other_number(norm)]):
+        for v in _variants(form):
+            for w in (v, _other_number(v)):
+                if w and w not in out:
+                    out.append(w)
+    return out
 
 
 def school_terms(school: str) -> tuple[str, list[str]]:
@@ -117,10 +153,10 @@ def profile_terms(profile: dict | None, include_industries: bool = False) -> lis
         terms.append(("location", loc.split(",")[0].strip(),
                       [f"{w} {p}" for p in location_terms(loc) for w in _PLACE_WORDS]))
     for s in profile.get("skills") or []:
-        terms.append(("skill", s, _variants(s)))
+        terms.append(("skill", s, _topic_variants(s)))
     industries = (profile.get("industries") or []) if include_industries else []
     for k in (profile.get("keywords") or []) + industries:
-        terms.append(("topic", k, _variants(k)))
+        terms.append(("topic", k, _topic_variants(k)))
     return [(kind, label, [p for p in phrases if _usable(p)]) for kind, label, phrases in terms]
 
 
@@ -160,13 +196,31 @@ def name_windows(name: str, page_norm: str, before: int = WINDOW_WORDS, after: i
     return " | ".join(spans)
 
 
-def lead_context(lead: dict, pages_by_url: dict[str, str]) -> str:
-    """Normalized text that may justify tags: name windows on every source page, plus a confirmed title."""
+def owns_page(name: str, title_norm: str) -> bool:
+    """The page is about this one person: its title has their first and last name
+    ("Author: Kyle Kranen | NVIDIA Technical Blog", a GitHub or OpenAlex profile)."""
+    tokens = [t for t in normalize(name).split() if len(t) > 1]
+    words = set(title_norm.split())
+    return len(tokens) >= 2 and tokens[0] in words and tokens[-1] in words
+
+
+def lead_context(lead: dict, pages_by_url: dict[str, str], titles_by_url: dict[str, str] | None = None) -> str:
+    """Normalized text that may justify tags: name windows on every source page, plus a confirmed title.
+
+    On the person's own page (owns_page) the whole page is about them, so the first
+    OWN_PAGE_WORDS words count, not just the window: Kyle Kranen's author page lists his LLM
+    posts below the 60-word window, and he got no topic tag (p01, 2026-12-04)."""
+    titles_by_url = titles_by_url or {}
+    name = lead.get("name", "")
     parts = []
     for url in lead.get("sources") or [lead.get("source_url")]:
         page_norm = pages_by_url.get(url)
-        if page_norm:
-            parts.append(name_windows(lead.get("name", ""), page_norm))
+        if not page_norm:
+            continue
+        if owns_page(name, titles_by_url.get(url, "")):
+            parts.append(" ".join(page_norm.split()[:OWN_PAGE_WORDS]))
+        else:
+            parts.append(name_windows(name, page_norm))
     if lead.get("title_confirmed"):
         parts.append(normalize(lead.get("title", "")))
     return " | ".join(p for p in parts if p)
@@ -213,28 +267,37 @@ def score_lead(lead: dict, tags: list[dict], position: int, total: int) -> float
     return round(score, 2)
 
 
-ROLE_TIERS = {"match": 0, "likely": 1, "unknown": 2, "conflict": 3}   # role.py status -> sort tier
+# role.py status -> sort tier. Proven right job first, proven different job last.
+# likely and unknown share a tier and compete on score: "unknown" usually just means the page
+# gave no title (blog bylines, team pages), so sorting it below "likely" was unfair.
+# match is its own tier (decided 2026-12-04): a +2 bonus let UMD researchers outrank the one
+# proven Meta software engineer for "SWE engineers from UMD at Meta" (a01).
+ROLE_TIERS = {"match": 0, "likely": 1, "unknown": 1, "conflict": 2}
+
+
+def role_tier(lead: dict) -> int:
+    """Sort tier from the lead's role_check; leads without one (no role asked) are tier 0."""
+    return ROLE_TIERS.get((lead.get("role_check") or {}).get("status"), 0)
 
 
 def rank_leads(leads: list[dict], pages, profile: dict | None, companies: bool = False) -> list[dict]:
     """Verified leads with match_tags and match_score, best first. The input order is the LLM's.
 
     companies=True for company leads: industries count, and the name is a company name.
-    When role.py checked the leads, the role status sorts first (right job, then likely,
-    then unknown, then a different job) and the résumé score orders leads within each tier.
+    When role.py checked the leads: proven right job ("match") first, then likely and unknown
+    together, then a proven different job ("conflict"); the résumé score orders each group.
     """
-    pages_by_url = {
-        p.url: normalize(f"{p.title}\n{p.text}") for p in pages
-        if getattr(p, "success", False) and getattr(p, "text", "")
-    }
+    read = [p for p in pages if getattr(p, "success", False) and getattr(p, "text", "")]
+    pages_by_url = {p.url: normalize(f"{p.title}\n{p.text}") for p in read}
+    titles_by_url = {p.url: normalize(p.title or "") for p in read}
     terms = profile_terms(profile, include_industries=companies)
     scored = []
     for i, lead in enumerate(leads):
         lead = dict(lead)
-        tags = match_tags(lead, lead_context(lead, pages_by_url), terms)
+        tags = match_tags(lead, lead_context(lead, pages_by_url, titles_by_url), terms)
         lead["match_tags"] = tags
         lead["match_score"] = score_lead(lead, tags, i, len(leads))
-        tier = ROLE_TIERS.get((lead.get("role_check") or {}).get("status"), 0)
+        tier = role_tier(lead)
         scored.append((tier, -lead["match_score"], i, lead))
     scored.sort(key=lambda t: t[:3])
     return [t[3] for t in scored]

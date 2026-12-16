@@ -1,0 +1,1977 @@
+{
+  "meta": {
+    "label": "quick-markdown",
+    "started_at": "2026-12-05T04:30:21.945720+00:00",
+    "finished_at": "2026-12-05T04:34:14.229635+00:00",
+    "git": "cd7caff+dirty",
+    "args": {
+      "quick": true,
+      "ids": null,
+      "group": null,
+      "repeat": 1,
+      "no_judge": false,
+      "profiles": "as-set",
+      "delay": 5.0,
+      "stop_after_blocked": 3,
+      "label": "quick-markdown",
+      "compare": null,
+      "rejudge": null
+    },
+    "stopped_early": null,
+    "queries_planned": 5
+  },
+  "summary": {
+    "overall": {
+      "queries": 5,
+      "errors": 0,
+      "zero_lead_queries": 0,
+      "leads_total": 35,
+      "leads_per_query": 7.0,
+      "grounded_rate": 1.0,
+      "grounded_exact_rate": 1.0,
+      "unverifiable_leads": 5,
+      "source_fetched_by_pipeline_rate": 1.0,
+      "duplicate_rate": 0.0,
+      "emails_given": 4,
+      "emails_on_page_rate": 0.25,
+      "verifiable_source_rate": 1.0,
+      "source_types": {
+        "other": 16,
+        "code": 10,
+        "blog": 9
+      },
+      "request_match_mean": 1.914,
+      "user_fit_mean": 1.6,
+      "fabricated_leads": 0,
+      "useful_rate": 0.829,
+      "useful_leads_per_query": 5.8,
+      "verified_useful_per_query": 4.8,
+      "order_quality_mean": 0.961,
+      "fully_blocked_queries": 0,
+      "latency_mean_s": 35.4,
+      "latency_max_s": 59.7,
+      "pipeline_pages_fetched": 110,
+      "pipeline_pages_blocked_rate": 0.027,
+      "pipeline_pages_failed_rate": 0.045,
+      "gold_recall_mean": null
+    },
+    "by_group": {
+      "alumni": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 9,
+        "leads_per_query": 9.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 3,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 8,
+          "code": 1
+        },
+        "request_match_mean": 2.0,
+        "user_fit_mean": 1.889,
+        "fabricated_leads": 0,
+        "useful_rate": 1.0,
+        "useful_leads_per_query": 9.0,
+        "verified_useful_per_query": 6.0,
+        "order_quality_mean": 0.909,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 26.3,
+        "latency_max_s": 26.3,
+        "pipeline_pages_fetched": 20,
+        "pipeline_pages_blocked_rate": 0.0,
+        "pipeline_pages_failed_rate": 0.05,
+        "gold_recall_mean": null
+      },
+      "companies": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 3,
+        "leads_per_query": 3.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 3
+        },
+        "request_match_mean": 2.333,
+        "user_fit_mean": 2.0,
+        "fabricated_leads": 0,
+        "useful_rate": 1.0,
+        "useful_leads_per_query": 3.0,
+        "verified_useful_per_query": 3.0,
+        "order_quality_mean": 1.0,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 22.6,
+        "latency_max_s": 22.6,
+        "pipeline_pages_fetched": 5,
+        "pipeline_pages_blocked_rate": 0.2,
+        "pipeline_pages_failed_rate": 0.2,
+        "gold_recall_mean": null
+      },
+      "people": {
+        "queries": 3,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 23,
+        "leads_per_query": 7.67,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 2,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 4,
+        "emails_on_page_rate": 0.25,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "code": 9,
+          "blog": 9,
+          "other": 5
+        },
+        "request_match_mean": 1.826,
+        "user_fit_mean": 1.435,
+        "fabricated_leads": 0,
+        "useful_rate": 0.739,
+        "useful_leads_per_query": 5.67,
+        "verified_useful_per_query": 5.0,
+        "order_quality_mean": 0.965,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 42.6,
+        "latency_max_s": 59.7,
+        "pipeline_pages_fetched": 85,
+        "pipeline_pages_blocked_rate": 0.024,
+        "pipeline_pages_failed_rate": 0.035,
+        "gold_recall_mean": null
+      }
+    },
+    "by_variant": {
+      "with_profile": {
+        "queries": 5,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 35,
+        "leads_per_query": 7.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 5,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 4,
+        "emails_on_page_rate": 0.25,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 16,
+          "code": 10,
+          "blog": 9
+        },
+        "request_match_mean": 1.914,
+        "user_fit_mean": 1.6,
+        "fabricated_leads": 0,
+        "useful_rate": 0.829,
+        "useful_leads_per_query": 5.8,
+        "verified_useful_per_query": 4.8,
+        "order_quality_mean": 0.961,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 35.4,
+        "latency_max_s": 59.7,
+        "pipeline_pages_fetched": 110,
+        "pipeline_pages_blocked_rate": 0.027,
+        "pipeline_pages_failed_rate": 0.045,
+        "gold_recall_mean": null
+      }
+    },
+    "personalization": null
+  },
+  "queries": [
+    {
+      "id": "p01",
+      "group": "people",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Find ML engineers at Nvidia",
+      "gold": [],
+      "error": null,
+      "summary_text": "The strongest leads are the NVIDIA RAPIDS/cuML engineers (Corey Nolet in Maryland, Divye Gala in Redwood City), whose work on ML and vector search matches the user's RAG and ML skills and target locations. The UMD alumni (Krishna Puvvada, Shiyi Lan, Jaideep Pathak, Nima Fazeli) offer warm paths through a shared school. The NVIDIA Technical Blog author pages (Amr Elmeleegy, Harry Kim, Kyle Kranen) and the NVIDIA Research people directory list names only, with no titles or contact info. Searching GitHub for NVIDIA/cuml, NVIDIA/warp, and NVIDIA/Dynamo contributors, or searching for UMD alumni at NVIDIA, would likely turn up more ML engineers.",
+      "leads": [
+        {
+          "name": "Shiyi Lan",
+          "title": "Researcher (neural networks, multimodal ML)",
+          "company": "Nvidia",
+          "email": null,
+          "source_url": "https://openalex.org/A5008361912",
+          "relevance": "UMD College Park affiliation (2022), which gives an alumni warm path. Works on multimodal machine learning and neural network applications.",
+          "domain": "openalex.org",
+          "evidence": "Shiyi Lan is a researcher in OpenAlex with 47 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5008361912"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            },
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 5.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Nvidia researcher in multimodal ML, an adjacent IC role. Page ties them to UMD, which is the user's school, and the topic is ML.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Divye Gala",
+          "title": "Software Engineer at NVIDIA RAPIDS",
+          "company": "NVIDIA",
+          "email": null,
+          "source_url": "https://github.com/divyegala",
+          "relevance": "Based in Redwood City, CA (SF Bay Area). Works on accelerated machine learning and vector search, which overlaps with the user's RAG project experience and Bay Area goal.",
+          "domain": "github.com",
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/divyegala"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [
+            {
+              "label": "Software Engineer",
+              "kind": "role"
+            },
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 5.25,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Software Engineer on NVIDIA RAPIDS with an ML topic. Adjacent IC role at the right company. No school or employer overlap was found.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Krishna C. Puvvada",
+          "title": "Researcher (speech and NLP)",
+          "company": "Nvidia",
+          "email": null,
+          "source_url": "https://openalex.org/A5069691915",
+          "relevance": "UMD College Park alumnus or affiliate (2010-2017) with Amazon experience, matching the user's school and past employer. Research covers speech recognition and NLP, which is a warm-path connection.",
+          "domain": "openalex.org",
+          "evidence": "Krishna C. Puvvada is a researcher in OpenAlex with 35 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5069691915"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.75,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Nvidia speech and NLP researcher, an adjacent IC role. Tied to UMD. NLP overlaps with the user's LLM interests.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Jaideep Pathak",
+          "title": "Researcher (AI weather and climate modeling)",
+          "company": "Nvidia",
+          "email": null,
+          "source_url": "https://openalex.org/A5086698802",
+          "relevance": "UMD College Park alumnus or affiliate (2017-2021) now at NVIDIA working on neural-network-based modeling. This is a UMD alumni warm path.",
+          "domain": "openalex.org",
+          "evidence": "Jaideep Pathak is a researcher in OpenAlex with 39 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5086698802"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.25,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Nvidia AI researcher working on weather and climate modeling. Adjacent IC role with a UMD tie.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Nima Fazeli",
+          "title": "Researcher (robot manipulation and learning)",
+          "company": "Nvidia",
+          "email": null,
+          "source_url": "https://openalex.org/A5031338070",
+          "relevance": "UMD College Park affiliation (2013-2015) and also lists Amazon, which overlaps with the user's school and past employer. Works on reinforcement learning in robotics.",
+          "domain": "openalex.org",
+          "evidence": "Nima Fazeli is a researcher in OpenAlex with 90 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5031338070"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Nvidia researcher in robot learning, an adjacent ML role. Has a UMD tie.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Corey J. Nolet",
+          "title": "Distinguished Engineer at NVIDIA leading unstructured data processing and database acceleration",
+          "company": "NVIDIA",
+          "email": "cjnolet@gmail.com",
+          "source_url": "https://github.com/cjnolet",
+          "relevance": "Located in Maryland, close to the DC area the user is targeting. Leads work on RAPIDS cuML and cuVS (vector search), which is closely related to the user's RAG and ML engineering background.",
+          "domain": "github.com",
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/cjnolet"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [],
+          "match_score": 2.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": false
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Distinguished Engineer leading data processing. This is a senior leadership role and a different function, with only loose overlap with the user's field.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Dante Gama Dessavre",
+          "title": "Contributor to NVIDIA/cuml (no title stated on page)",
+          "company": "NVIDIA",
+          "email": "dante.gamadessavre@gmail.com",
+          "source_url": "https://github.com/dantegd",
+          "relevance": "Major cuML contributor (2542 commits) working on GPU-accelerated machine learning. A strong technical contact for an ML engineer interested in NVIDIA's ML libraries.",
+          "domain": "github.com",
+          "evidence": "Dante Gama Dessavre (@dantegd) on GitHub.",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/dantegd"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [],
+          "match_score": 2.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": false
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Contributor to NVIDIA/cuml with no stated title. The role is vague, though the ML library work gives some overlap.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Eric Shi",
+          "title": "Engineering Manager, NVIDIA Warp",
+          "company": "NVIDIA",
+          "email": null,
+          "source_url": "https://github.com/shi-eric",
+          "relevance": "Engineering manager in California (Bay Area region) for NVIDIA Warp, a Python GPU simulation framework. The user's Python and PyTorch skills could connect to Warp's differentiable simulation and ML work.",
+          "domain": "github.com",
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/shi-eric"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [],
+          "match_score": 1.75,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Engineering Manager for NVIDIA Warp. A manager, not an ML engineer, with a loosely related field.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Thejaswi. N. S",
+          "title": "Data Analytics Devtech Manager for the EMEAI region",
+          "company": "NVIDIA",
+          "email": null,
+          "source_url": "https://github.com/teju85",
+          "relevance": "Manager and long-time cuML contributor (1906 commits). He is based in Munich, so he is less aligned with the user's location goals, but is a useful contact for the ML libraries team.",
+          "domain": "github.com",
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/teju85"
+          ],
+          "role_check": {
+            "status": "conflict",
+            "via": "title"
+          },
+          "match_tags": [],
+          "match_score": 1.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Devtech Manager for data analytics. A manager in a different function, with loose overlap in the field.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 59.7,
+      "pages": {
+        "fetched": 35,
+        "ok": 34,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://github.com/shi-eric",
+          "https://github.com/dantegd",
+          "https://github.com/cjnolet",
+          "https://github.com/teju85",
+          "https://github.com/mmacklin",
+          "https://github.com/christophercrouzet",
+          "https://github.com/divyegala",
+          "https://github.com/c0d1f1ed",
+          "https://developer.nvidia.com/blog/reducing-rollout-bottlenecks-in-reinforcement-learning-with-nvidia-dynamo/",
+          "https://developer.nvidia.com/blog/author/aelmeleegy/",
+          "https://developer.nvidia.com/blog/author/harryk/",
+          "https://developer.nvidia.com/blog/author/kkranen/",
+          "https://developer.nvidia.com/blog/accelerating-reinforcement-learning-weight-refit-with-the-reshard-collective/",
+          "https://developer.nvidia.com/blog/author/dmanur/",
+          "https://developer.nvidia.com/blog/author/lcambier/",
+          "https://developer.nvidia.com/blog/author/zcorse/",
+          "https://www.nvidia.com/en-gb/research/people/people-a-d/",
+          "https://www.nvidia.com/en-gb/research/people/people-e-g/",
+          "https://www.nvidia.com/en-gb/research/people/people-h-k/",
+          "https://www.nvidia.com/en-gb/research/people/people-l-n/",
+          "https://www.nvidia.com/en-gb/research/people/people-o-s/",
+          "https://www.nvidia.com/en-gb/research/people/people-t-z/",
+          "https://www.nvidia.com/en-us/research/",
+          "https://www.nvidia.com/en-us/research/ai-playground/",
+          "https://openalex.org/A5078825915",
+          "https://openalex.org/A5008361912",
+          "https://openalex.org/A5086698802",
+          "https://openalex.org/A5007973964",
+          "https://openalex.org/A5069691915",
+          "https://openalex.org/A5048139981",
+          "https://openalex.org/A5017304880",
+          "https://openalex.org/A5031338070",
+          "https://openalex.org/A5081987422",
+          "https://openalex.org/A5103951942",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 9,
+        "duplicates": 0,
+        "checkable_leads": 8,
+        "grounded_exact": 8,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 9,
+        "emails_given": 2,
+        "emails_on_page": 0,
+        "judged_leads": 9,
+        "request_match_scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "user_fit_scores": [
+          2,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 5,
+        "verified_useful_leads": 4,
+        "ndcg": 0.957,
+        "source_types": [
+          "other",
+          "code",
+          "other",
+          "other",
+          "other",
+          "code",
+          "code",
+          "code",
+          "code"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "p04",
+      "group": "people",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Researchers working on LLM inference at Hugging Face",
+      "gold": [],
+      "error": null,
+      "summary_text": "Niels Rogge, Marc Sun, Mohamed Mekkouri and Philipp Schmid are the strongest matches for LLM inference at Hugging Face, based on their blog posts. Raushan Turganbay and Lysandre Debut have public emails. Next steps: look at their GitHub activity in huggingface/transformers, text-generation-inference and optimum, and check the NielsRogge/inkling-2-mini-hillclimb repo, which contains the inference experiments. Several other Hugging Face names in the data (Leandro von Werra, Loubna Ben Allal, Lewis Tunstall) work on training or data rather than inference, so they were left out. Joao Gante's page lists Google DeepMind, not Hugging Face, so he was also left out.",
+      "leads": [
+        {
+          "name": "Marc Sun",
+          "title": "Blog author, on-device LLM inference and quantization (GGUF)",
+          "company": "Hugging Face",
+          "email": null,
+          "source_url": "https://huggingface.co/blog/llm-inference-on-edge",
+          "relevance": "Co-authored a guide to running quantized LLMs on-device with llama.cpp and GGUF. This is directly relevant to LLM inference, and his work touches PyTorch-ecosystem tooling and model optimization.",
+          "domain": null,
+          "evidence": "Marc Sun marcsun13 Follow",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://huggingface.co/blog/llm-inference-on-edge"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "large language models",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 3.21,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 3,
+            "user_fit": 2,
+            "reason": "Real HF engineer writing on LLM inference and quantization; strong overlap with the user's LLM and C++/PyTorch interests.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Sayak Paul",
+          "title": "Researcher",
+          "company": "Hugging Face",
+          "email": null,
+          "source_url": "https://openalex.org/A5043910691",
+          "relevance": "Researcher whose recent papers cover inference-time scaling for diffusion models. This is adjacent to LLM inference and relevant to ML engineering.",
+          "domain": null,
+          "evidence": "Sayak Paul is a researcher in OpenAlex with 34 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5043910691"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            },
+            {
+              "label": "large language models",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 3.0,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "HF researcher in ML and LLMs, but known mainly for diffusion; the LLM inference link is weaker.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Mohamed Mekkouri",
+          "title": "Blog author, on-device LLM inference",
+          "company": "Hugging Face",
+          "email": null,
+          "source_url": "https://huggingface.co/blog/llm-inference-on-edge",
+          "relevance": "Co-author of the LLM inference on edge tutorial covering quantized GGUF models and llama.rn. He works on efficient inference, which matches the query.",
+          "domain": null,
+          "evidence": "Mohamed Mekkouri medmekk Follow",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://huggingface.co/blog/llm-inference-on-edge"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "large language models",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 2.93,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 3,
+            "user_fit": 2,
+            "reason": "HF engineer who authored an on-device LLM inference post; matches the topic and the user's LLM interests.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Raushan Turganbay",
+          "title": "ML Engineer, Generation & Multimodality",
+          "company": "Hugging Face",
+          "email": "raushan@huggingface.co",
+          "source_url": "https://github.com/zucchini-nlp",
+          "relevance": "Works on generation in huggingface/transformers (521 commits), which is closely tied to LLM inference. Her public email makes her a direct contact, and the ML Engineer role matches the user's target roles.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/zucchini-nlp"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [
+            {
+              "label": "Machine Learning Engineer",
+              "kind": "role"
+            }
+          ],
+          "match_score": 2.86,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": true
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "HF ML Engineer on generation in Transformers; closely adjacent to LLM inference and matches the target role.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Philipp Schmid",
+          "title": "Blog author, LLM deployment with Inference Endpoints",
+          "company": "Hugging Face",
+          "email": null,
+          "source_url": "https://huggingface.co/blog/inference-endpoints-llm",
+          "relevance": "Wrote about deploying and optimizing LLMs for production serving (Paged Attention, Flash Attention, Text Generation Inference). This overlaps with the user's AWS, FastAPI and LLM deployment experience.",
+          "domain": null,
+          "evidence": "Philipp Schmid philschmid Follow",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://huggingface.co/blog/inference-endpoints-llm"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "large language models",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 2.64,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "HF person writing on LLM deployment with Inference Endpoints; adjacent to inference, more of a developer-relations or deployment role.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Niels Rogge",
+          "title": "Blog author, LLM inference optimization (Inkling 2 Mini on RTX PRO 6000)",
+          "company": "Hugging Face",
+          "email": null,
+          "source_url": "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb",
+          "relevance": "Wrote a hands-on post on hill-climbing LLM inference with vLLM and SGLang, including speculative decoding and Inference Endpoints. This is the most direct match for LLM inference at Hugging Face and overlaps with the user's PyTorch, LLM and AI agent skills.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [],
+          "match_score": 2.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "HF person who wrote on LLM inference optimization; adjacent, but no confirmed research role.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Cyril Vallez",
+          "title": "Core Maintainer @ Transformers",
+          "company": "Hugging Face",
+          "email": null,
+          "source_url": "https://github.com/Cyrilvallez",
+          "relevance": "Core maintainer of transformers (478 commits) who works on the model-execution code that inference builds on. He is a good contact for PyTorch and LLM engineering conversations.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/Cyrilvallez"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [],
+          "match_score": 1.07,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Core maintainer of Transformers at HF; an adjacent individual-contributor role with PyTorch and LLM overlap.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Lysandre Debut",
+          "title": "Chief OS Officer",
+          "company": "Hugging Face",
+          "email": "hi@lysand.re",
+          "source_url": "https://github.com/LysandreJik",
+          "relevance": "Senior open-source leader and a top transformers contributor (1101 commits). Not an inference researcher specifically, but he has a public email and could route you to inference teams.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/LysandreJik"
+          ],
+          "role_check": {
+            "status": "conflict",
+            "via": "title"
+          },
+          "match_tags": [],
+          "match_score": 0.79,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": false
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Chief OS Officer is an executive, not an inference researcher; right company but different seniority and function.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 33.2,
+      "pages": {
+        "fetched": 27,
+        "ok": 26,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://huggingface.co/blog/llm-inference-on-edge",
+          "https://huggingface.co/blog/inference-endpoints-llm",
+          "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra",
+          "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb",
+          "https://huggingface.co/blog/ibm-granite/llmon-an-llm-native-markup-language-now-in-granite",
+          "https://huggingface.co/blog/ibm-research/palette-deck-building",
+          "https://huggingface.co/blog/ibm-research/altk-evolve-consistency",
+          "https://huggingface.co/blog/ibm-research/altk-evolve-hmm",
+          "https://openalex.org/A5043910691",
+          "https://openalex.org/A5091714241",
+          "https://openalex.org/A5008355834",
+          "https://openalex.org/A5072906919",
+          "https://openalex.org/A5000126238",
+          "https://openalex.org/A5072955860",
+          "https://openalex.org/A5063084634",
+          "https://openalex.org/A5013995783",
+          "https://openalex.org/A5120281387",
+          "https://openalex.org/A5054580230",
+          "https://github.com/thomwolf",
+          "https://github.com/LysandreJik",
+          "https://github.com/zucchini-nlp",
+          "https://github.com/Cyrilvallez",
+          "https://github.com/julien-c",
+          "https://github.com/sgugger",
+          "https://github.com/patrickvonplaten",
+          "https://github.com/gante",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 8,
+        "duplicates": 0,
+        "checkable_leads": 7,
+        "grounded_exact": 7,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 8,
+        "emails_given": 2,
+        "emails_on_page": 1,
+        "judged_leads": 8,
+        "request_match_scores": [
+          3,
+          2,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "user_fit_scores": [
+          2,
+          1,
+          2,
+          2,
+          1,
+          1,
+          2,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 7,
+        "verified_useful_leads": 6,
+        "ndcg": 0.939,
+        "source_types": [
+          "blog",
+          "other",
+          "blog",
+          "code",
+          "blog",
+          "blog",
+          "code",
+          "code"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "p09",
+      "group": "people",
+      "mode": "people",
+      "profile": "security_engineer_dc",
+      "variant": "with_profile",
+      "query": "Security engineers at Cloudflare who write on the Cloudflare blog",
+      "gold": [],
+      "error": null,
+      "summary_text": "Hrushikesh Deshpande is the only person with an explicitly stated security engineer title at Cloudflare. The blog author pages (Goldberg, Patton, Westerbaan, Aumasson, Galicer) confirm security-focused blog writing but do not state job titles. None of these are in DC or Arlington, and Cloudflare is not an early-stage startup, so these are more useful as informational contacts. Other leads: Cloudflare blog author pages for Jeremy Hartman, Amos Paul, Maxime Guerreiro and Rupert Carr (co-authors on security and incident posts) could be checked next. Searching for authors of Cloudflare's security incident and threat intelligence posts (such as Cloudforce One) would surface more practitioner-level security engineers. Also look for former Cloudflare security engineers who now work at early-stage DC-area cybersecurity startups.",
+      "leads": [
+        {
+          "name": "Hrushikesh Deshpande",
+          "title": "Application Security Engineer",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://github.com/hrushikeshdeshpande",
+          "relevance": "Confirmed security engineer at Cloudflare (application security), which matches the security-role focus and the user's threat modeling and backend background. His GitHub profile shows a contribution to cloudflare/svg-hush, but the page does not show that he writes on the Cloudflare blog, so that part of the query is unconfirmed. Location is New Jersey, which is closer to the DC area than most other leads.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/hrushikeshdeshpande"
+          ],
+          "role_check": {
+            "status": "match",
+            "via": "title"
+          },
+          "match_tags": [
+            {
+              "label": "Security Engineer",
+              "kind": "role"
+            }
+          ],
+          "match_score": 4.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Application Security Engineer at Cloudflare is a security engineer role, but the source is GitHub and not the Cloudflare blog, so blog authorship is unconfirmed. Strong overlap with the user's security engineer target and cloud security background.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Sharon Goldberg",
+          "title": "Blog author, post-quantum, Zero Trust and network security",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/goldbe/",
+          "relevance": "Prolific Cloudflare blog author on post-quantum encryption, IPsec, WARP and Cloudflare One security. Her posts on securing MCP with Access and Gateway overlap with the user's cloud security and Kubernetes/AWS background. Her job title is not stated on the page.",
+          "domain": null,
+          "evidence": "Sharon Goldberg and Amos Paul",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/goldbe/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "zero trust",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 3.1,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Cloudflare blog author writing on zero trust and network security. Likely a researcher rather than a titled security engineer, so adjacent. Zero trust matches the user's keywords.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Bas Westerbaan",
+          "title": "Blog author, post-quantum cryptography and security",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/bas/",
+          "relevance": "Authors many Cloudflare security posts, including the eMudhra weak-key exploitation tracking and post-quantum migration. Relevant for incident response and threat analysis interests. His job title is not stated on the page.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/bas/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "zero trust",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 1.8,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Cloudflare blog author on post-quantum cryptography and security, an adjacent security research/engineering role. Some overlap with the user's security field.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Christopher Patton",
+          "title": "Blog author, cryptography and security",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/christopher-patton/",
+          "relevance": "Writes on the Cloudflare blog about security topics including certificate compromises (eMudhra), IPsec downgrade attacks and post-quantum privacy. His incident-style posts are relevant to the user's incident response and detection experience. His job title is not stated on the page.",
+          "domain": null,
+          "evidence": "Christopher Patton, Bas Westerbaan, Trishna, and Jeremy Hartman",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/christopher-patton/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [],
+          "match_score": 1.7,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Cloudflare blog author on cryptography and security, an adjacent IC role. Moderate overlap with the user's security field.",
+            "useful": true
+          }
+        },
+        {
+          "name": "JP Aumasson",
+          "title": "Blog author, cryptography and security",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/jp-aumasson/",
+          "relevance": "Co-author of Cloudflare's recent post-quantum security announcements, including the 2027 post-quantum deadline. His job title is not stated on the page.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/jp-aumasson/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "zero trust",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 1.4,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Cloudflare blog author on cryptography and security, an adjacent IC role. The zero trust topic gives some overlap, but the focus is cryptography.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Mari Galicer",
+          "title": "Blog author, post-quantum security and Cloudflare Research",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/mari/",
+          "relevance": "Writes on post-quantum cryptography, Merkle Tree Certificates and routing security. Her job title is not stated on the page.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/mari/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [],
+          "match_score": 0.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Cloudflare blog author, but focused on post-quantum research and likely not a security engineer role. Partial match with broad field overlap.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 35.0,
+      "pages": {
+        "fetched": 23,
+        "ok": 20,
+        "blocked": 2,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://blog.cloudflare.com/cloudflare-acquires-vectrix-to-expand-zero-trust-saas-security",
+          "https://blog.cloudflare.com/phishing-threat-indicators-in-zero-trust",
+          "https://blog.cloudflare.com/how-cloudflare-security-does-zero-trust",
+          "https://blog.cloudflare.com/expanding-our-collaboration-with-microsoft-proactive-and-automated-zero-trust-security",
+          "https://blog.cloudflare.com/zero-trust-ai-security",
+          "https://blog.cloudflare.com/enhancing-security-analysis-with-cloudflare-zero-trust-logs-and-elastic-siem",
+          "https://blog.cloudflare.com/customers-get-increased-integration-with-cloudflare-email-security-and-zero-trust",
+          "https://blog.cloudflare.com/when-people-pause",
+          "https://github.com/sejoker",
+          "https://github.com/hrushikeshdeshpande",
+          "https://github.com/dotjs",
+          "https://github.com/CooperSheroy",
+          "https://github.com/evanrichter",
+          "https://github.com/mathiasbynens",
+          "https://blog.cloudflare.com/author/jp-aumasson/",
+          "https://blog.cloudflare.com/author/mari/",
+          "https://blog.cloudflare.com/author/goldbe/",
+          "https://blog.cloudflare.com/author/john-graham-cumming/",
+          "https://blog.cloudflare.com/author/theo-ephraim/",
+          "https://blog.cloudflare.com/author/brendan-irvine-broque/",
+          "https://blog.cloudflare.com/author/christopher-patton/",
+          "https://blog.cloudflare.com/author/bas/",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 6,
+        "duplicates": 0,
+        "checkable_leads": 6,
+        "grounded_exact": 6,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 6,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 6,
+        "request_match_scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "user_fit_scores": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 5,
+        "verified_useful_leads": 5,
+        "ndcg": 1.0,
+        "source_types": [
+          "code",
+          "blog",
+          "blog",
+          "blog",
+          "blog",
+          "blog"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "c01",
+      "group": "companies",
+      "mode": "companies",
+      "profile": "security_engineer_dc",
+      "variant": "with_profile",
+      "query": "Cybersecurity startups hiring in DC",
+      "gold": [],
+      "error": null,
+      "summary_text": "Found 3 cybersecurity companies with DC-area presence. Shift5 (Rosslyn, VA) is the best location fit and the closest to startup stage, though no backend or security titles matched directly. Dragos has a DC-based federal role but is larger and the role is senior. Expel has a Security Engineering opening in Herndon, VA or remote. Boards for Shift5 and Expel were found by guessing names, not from the companies' own sites, so confirm they are the right companies. Try searching for seed or Series A cybersecurity startups in Arlington, Crystal City, and DC, and check job boards on Y Combinator, Built In DC, and Dreamport or Mach37 portfolio lists.",
+      "leads": [
+        {
+          "name": "Shift5",
+          "title": "Cybersecurity company focused on protecting operational technology such as transportation and defense systems, with a Rosslyn, VA office",
+          "company": "Rosslyn (Arlington), VA; hiring 7 roles",
+          "email": null,
+          "source_url": "https://job-boards.greenhouse.io/shift5",
+          "relevance": "Based in Rosslyn, Arlington, VA, which matches the user's target location. It has 7 open roles, mostly in Product Development, which may include backend work that fits the user's Go, Python, and AWS skills. The board shows 0 matches for 'backend engineer' or 'security' titles, so the user should check the roles directly. Its size suggests a startup or growth stage.",
+          "domain": "shift5.io",
+          "evidence": "Shift5 has 7 open roles on its Greenhouse job board",
+          "verified": true,
+          "sources": [
+            "https://job-boards.greenhouse.io/shift5"
+          ],
+          "match_tags": [
+            {
+              "label": "Backend Engineer",
+              "kind": "role"
+            }
+          ],
+          "match_score": 4.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 3,
+            "user_fit": 2,
+            "reason": "Shift5 is a real cybersecurity startup with a Rosslyn (Arlington) office, hiring 7 roles including Backend Engineer. That matches the request and the user's target role, location, and defense-tech industry.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Dragos",
+          "title": "Industrial (OT/ICS) cybersecurity company offering threat intelligence and a detection platform",
+          "company": "Hiring in Washington DC; 65 open roles; larger, later-stage company",
+          "email": null,
+          "source_url": "https://job-boards.greenhouse.io/dragos",
+          "relevance": "Has an open Washington DC role, Principal Resident Engineer - Federal, posted 2026-11-10. The company is larger than an early-stage startup. Its Data Engineering and Vulnerability teams are hiring and may fit the user's detection engineering and backend background, though the DC role is a federal-facing, senior resident engineering position.",
+          "domain": "dragos.com",
+          "evidence": "",
+          "verified": true,
+          "sources": [
+            "https://job-boards.greenhouse.io/dragos"
+          ],
+          "match_tags": [
+            {
+              "label": "Security Engineer",
+              "kind": "role"
+            }
+          ],
+          "match_score": 3.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Dragos is a real cybersecurity company hiring in DC with a Security Engineer role found. It is larger and later-stage, so it is a weaker 'startup' match. Its detection focus and the user's target role and DC location give strong fit.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Expel",
+          "title": "Managed detection and response (MDR) security provider",
+          "company": "Herndon, VA or Remote; 2 open roles",
+          "email": null,
+          "source_url": "https://job-boards.greenhouse.io/expel",
+          "relevance": "Has a Security Engineering opening in the Northern Virginia area (Herndon) or remote, which is close to the user's target region. The user's detection engineering and incident response experience is relevant. Few roles are open, and the company is likely beyond the early stage.",
+          "domain": "expel.com",
+          "evidence": "Expel has 2 open roles on its Greenhouse job board",
+          "verified": true,
+          "sources": [
+            "https://job-boards.greenhouse.io/expel"
+          ],
+          "match_tags": [
+            {
+              "label": "cloud security",
+              "kind": "topic"
+            },
+            {
+              "label": "detection engineering",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 2.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Expel is a real MDR security company in Herndon, VA or remote, with 2 open roles. It is in the DC area, but it is not a small startup. Cloud security and detection engineering topics match the user's keywords and skills.",
+            "useful": true
+          }
+        }
+      ],
+      "latency_s": 22.6,
+      "pages": {
+        "fetched": 5,
+        "ok": 3,
+        "blocked": 1,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://job-boards.greenhouse.io/dragos",
+          "https://job-boards.greenhouse.io/dragos/jobs/5439127008",
+          "https://job-boards.greenhouse.io/shift5",
+          "https://job-boards.greenhouse.io/expel",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 3,
+        "duplicates": 0,
+        "checkable_leads": 3,
+        "grounded_exact": 3,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 3,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 3,
+        "request_match_scores": [
+          3,
+          2,
+          2
+        ],
+        "user_fit_scores": [
+          2,
+          2,
+          2
+        ],
+        "fabricated": 0,
+        "useful_leads": 3,
+        "verified_useful_leads": 3,
+        "ndcg": 1.0,
+        "source_types": [
+          "other",
+          "other",
+          "other"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "a01",
+      "group": "alumni",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "SWE engineers from UMD College Park at Meta",
+      "gold": [],
+      "error": null,
+      "summary_text": "The OpenAlex results show UMD College Park-affiliated people who published with Meta, but they are mostly researchers, not confirmed SWEs. Jon Janzen is a confirmed Meta SWE in the Bay Area, but no UMD link was found. The Engineering at Meta author pages (Herman Lee, Steve Dini, Kaushik Veeraraghavan) list Meta software engineers but show no UMD tie, so they are not included as leads. To find UMD alumni SWEs at Meta, try searching GitHub profiles with 'University of Maryland' and 'Meta' in the bio, UMD CS alumni pages, UMD hackathon or ACM/UMD Terrapin Hackers alumni lists, and Meta engineering blog posts or conference talks by authors with UMD degrees.",
+      "leads": [
+        {
+          "name": "Jon Janzen",
+          "title": "Software Engineer, GitHub Workflows",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://github.com/bigfootjon",
+          "relevance": "He is a confirmed Meta software engineer based in the San Francisco Bay Area, which is one of your target locations. The page doesn't show a UMD connection. He is a reachable SWE contact via his GitHub profile and personal site JonJanzen.com.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/bigfootjon"
+          ],
+          "role_check": {
+            "status": "match",
+            "via": "title"
+          },
+          "match_tags": [
+            {
+              "label": "Software Engineer",
+              "kind": "role"
+            },
+            {
+              "label": "San Francisco Bay Area",
+              "kind": "location"
+            }
+          ],
+          "match_score": 3.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Software Engineer at Meta, but no UMD tie found. Matches the role and company, and has some overlap through developer tools and Bay Area location.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Viet-An Nguyen",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5080426723",
+          "relevance": "UMD College Park alum or affiliate (2011-2015) now publishing with Meta. His research covers machine learning, topic modeling and text analysis, which matches your ML/LLM interests. This is a UMD alumni warm path. The page lists him as a researcher, not an SWE.",
+          "domain": null,
+          "evidence": "Viet-An Nguyen is a researcher in OpenAlex with 23 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5080426723"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            },
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 7.0,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD with an ML topic. Researcher is adjacent to SWE rather than exact, but the UMD and ML overlap is strong.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Kihyuk Sohn",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5072573916",
+          "relevance": "UMD College Park affiliate (2024) now at Meta, previously at Google and Google DeepMind. His work on multimodal ML and neural network applications is relevant to AI Engineer roles. Senior researcher, so potentially useful for advice on the ML path.",
+          "domain": null,
+          "evidence": "Kihyuk Sohn is a researcher in OpenAlex with 88 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5072573916"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            },
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 6.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD with an ML topic. Adjacent role, with a strong school and field overlap.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Debjyoti Paul",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5075310174",
+          "relevance": "UMD College Park affiliate (2017) who published with Meta in 2024-2025. He also has Amazon affiliation (2023), like your AWS internship. His NLP and speech work overlaps with your LLM and RAG projects.",
+          "domain": null,
+          "evidence": "Debjyoti Paul is a researcher in OpenAlex with 28 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5075310174"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 5.75,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD. Adjacent to SWE, with a shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Amit Kumar",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5100727519",
+          "relevance": "UMD College Park affiliate (2015-2021) who published with Meta in 2023 and 2025. His research covers neural networks and face recognition, which overlaps with your deep learning/PyTorch background.",
+          "domain": null,
+          "evidence": "Amit Kumar is a researcher in OpenAlex with 33 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5100727519"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 5.25,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD. Adjacent to SWE, with a shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Neil T. Spring",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5110270006",
+          "relevance": "Long-time UMD College Park affiliate (2006-2022) who moved to Meta. He works in networking and systems, so he is a UMD faculty-to-Meta connection. He is less aligned with ML but still a strong alumni/faculty warm path.",
+          "domain": null,
+          "evidence": "Neil T. Spring is a researcher in OpenAlex with 123 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5110270006"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 5.0,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD. Adjacent to SWE, with a shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Kiran K. Somasundaram",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5104004877",
+          "relevance": "UMD College Park affiliate (2008-2011) who later published with Meta. His background in networks and activity recognition is adjacent to your interests. UMD alumni connection.",
+          "domain": null,
+          "evidence": "Kiran K. Somasundaram is a researcher in OpenAlex with 37 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5104004877"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.75,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD. Adjacent to SWE, with a shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Andrew Berkovich",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5086838214",
+          "relevance": "UMD College Park affiliate (2011-2017) now publishing with Meta. His focus is imaging sensors and circuit design, which is hardware-oriented. He is a UMD alumni connection, but not an SWE.",
+          "domain": null,
+          "evidence": "Andrew Berkovich is a researcher in OpenAlex with 37 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5086838214"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.5,
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD. Adjacent to SWE, with a shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Amy K. Karlson",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5034989458",
+          "relevance": "UMD College Park affiliate (2005-2009) who later worked at Microsoft and then Meta. Her HCI and interaction research is adjacent to AI product work. UMD alumni connection.",
+          "domain": null,
+          "evidence": "Amy K. Karlson is a researcher in OpenAlex with 47 published works.",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5034989458"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.25,
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 2,
+            "reason": "Meta researcher tied to UMD. Adjacent to SWE, with a shared school.",
+            "useful": true
+          }
+        }
+      ],
+      "latency_s": 26.3,
+      "pages": {
+        "fetched": 20,
+        "ok": 19,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://openalex.org/A5034989458",
+          "https://openalex.org/A5086838214",
+          "https://openalex.org/A5110270006",
+          "https://openalex.org/A5104004877",
+          "https://openalex.org/A5100727519",
+          "https://openalex.org/A5075310174",
+          "https://openalex.org/A5036444911",
+          "https://openalex.org/A5080426723",
+          "https://openalex.org/A5007851197",
+          "https://openalex.org/A5072573916",
+          "https://github.com/bigfootjon",
+          "https://engineering.fb.com/author/myle-ott/",
+          "https://engineering.fb.com/author/marcaurelio-ranzato/",
+          "https://engineering.fb.com/author/guillaume-lample/",
+          "https://engineering.fb.com/author/herman-lee/",
+          "https://engineering.fb.com/author/pradeep-nayak/",
+          "https://engineering.fb.com/author/steve-dini/",
+          "https://engineering.fb.com/author/yee-jiun-song/",
+          "https://engineering.fb.com/author/kaushik-veeraraghavan/",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 9,
+        "duplicates": 0,
+        "checkable_leads": 6,
+        "grounded_exact": 6,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 9,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 9,
+        "request_match_scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "user_fit_scores": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "fabricated": 0,
+        "useful_leads": 9,
+        "verified_useful_leads": 6,
+        "ndcg": 0.909,
+        "source_types": [
+          "code",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    }
+  ]
+}

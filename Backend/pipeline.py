@@ -16,6 +16,7 @@ from browser_use.browser.browser import BrowserConfig
 
 import employer
 import followup
+from images import attach_images
 from llm_provider import LLMUnavailableError
 from planner import (
     COMPANY_PLANNER_PROMPT, COMPANY_SYNTHESIZER_PROMPT, generate_plan, route_and_plan, synthesize_results,
@@ -58,6 +59,8 @@ def results_to_pages(results: list[TaskResult]) -> list[ScrapedPage]:
             page = pages.get(f.url)
             if page is None or not page.success:
                 page = pages[f.url] = ScrapedPage(url=f.url, title=f.title, text="", links=[], success=True)
+            page.logo = page.logo or f.logo or ""
+            page.photo = page.photo or f.photo or ""
             if f.person:
                 p = f.person
                 fields = [p.name, p.title, p.company, p.email or "", p.profile_url or ""]
@@ -243,7 +246,7 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule
     """Phase 2, the employer and role checks, then Phase 3: keep only leads backed by a fetched
     page (verify.py), drop people with no evidence they work at the company the query names
     (employer.py), mark whether each does the job the query asks for (role.py, never drops),
-    then rank them: role status first, then the résumé match (ranking.py).
+    then rank them: proven right role first, different role last, résumé match within each (ranking.py).
     Logs counts, never names."""
     out = verify_result(raw, pages, check_titles=check_titles)
     try:
@@ -268,6 +271,9 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule
             report["role_conflicts"] = counts["conflict"]
     profile = resume_profile.model_dump() if hasattr(resume_profile, "model_dump") else resume_profile
     data["leads"] = rank_leads(data.get("leads") or [], pages, profile, companies=not check_titles)
+    data["leads"] = attach_images(data["leads"], pages, companies=not check_titles)
+    pictured = sum(1 for lead in data["leads"] if lead.get("image"))
+    print(f"INFO: images: {pictured} of {len(data['leads'])} leads")
     tagged = sum(1 for lead in data["leads"] if lead.get("match_tags"))
     print(f"INFO: rank: {len(data['leads'])} leads, {tagged} with match tags")
     return json.dumps(data)

@@ -9,7 +9,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from run_eval import is_useful, lead_gain, ndcg  # noqa: E402
+from run_eval import found_facts, is_useful, lead_gain, ndcg  # noqa: E402
+
+
+def test_found_facts_lists_code_tags_for_the_judge():
+    lead = {"match_tags": [{"label": "UMD", "kind": "school"},
+                           {"label": "Software Engineer", "kind": "role"}]}
+    assert found_facts(lead) == "UMD (school), Software Engineer (role)"
+
+
+def test_found_facts_dash_when_nothing_found():
+    assert found_facts({}) == "-"
+    assert found_facts({"match_tags": []}) == "-"
+    assert found_facts({"match_tags": [{"label": "", "kind": "school"}]}) == "-"
 
 
 def j(rm, fit=None, fabricated=False):

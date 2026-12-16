@@ -1,4 +1,5 @@
 import json
+import re
 from llm_provider import claude_code_invoke, PlanResponse, RoutedPlan, SynthesisResponse
 from resume_profile import format_resume_profile
 from role import RoleQuery, parse_role
@@ -82,8 +83,9 @@ TASK KINDS:
   blog-author pages. target = the company's domain if you know it ("nvidia.com"), else its name.
   Best source of real names. Use it for every company the query names.
 - job_board: reads the company's public job board (Greenhouse, Lever or Ashby): open roles,
-  teams, locations, sometimes who a role reports to. target = company name ("Stripe").
-  Use it to see which teams are hiring, and for COMPANY queries about who is hiring.
+  teams, locations. It names NO people. target = company name ("Stripe").
+  Use it for COMPANY queries, and for PERSON queries only when the query itself asks about
+  hiring, open roles or jobs ("engineers on teams that are hiring at Stripe").
 - openalex: searches OpenAlex, the open database of research papers, for RESEARCHERS who published
   with the company, with their affiliation history by year. target = company or university name
   ("NVIDIA"). hints = research topics ("LLM inference") or ONE school ("University of Maryland").
@@ -99,12 +101,13 @@ TASK KINDS:
 RULES:
 - The user query is the primary intent — never ignore it in favor of the profile.
 - PERSON queries:
-  - Give each named company a company_site task (and job_board when roles or hiring matter).
+  - Give each named company a company_site task. No job_board unless the query asks about hiring,
+    open roles or jobs: it finds no people.
   - ENGINEERS (software, ML, infra): add a github_org task with the role's technology as hints.
   - RESEARCHERS or scientists: add an openalex task with the research topic as hints.
   - ALUMNI or a shared school (the query or the profile names a school, e.g. "from UMD"): add an
     openalex task with that school as the only hint. It is the only source that knows schools.
-  - Stay within 5 tasks: drop job_board and web_query first when you need room.
+  - Stay within 5 tasks: drop web_query first when you need room.
   - Engineering and research blogs are the best place to find ENGINEERS by name: their posts name
     the authors. If the company has one on its own host, add a company_site task for that host as
     target, e.g. "blog.cloudflare.com", "engineering.fb.com", "developer.nvidia.com",
@@ -165,6 +168,33 @@ USER PROFILE (structured):
 {memory}"""
 
 
+# Words that mean the user asked about jobs or hiring. "recruiter" is not one: recruiters are people.
+_JOB_WORDS = re.compile(
+    r"\b(hiring|hires?|open (?:roles?|positions?)|openings?|jobs?|positions?|postings?|vacanc(?:y|ies)|internships?)\b",
+    re.I,
+)
+
+
+def wants_jobs(query: str) -> bool:
+    """True when the query itself asks about jobs, roles that are open, or who is hiring."""
+    return bool(_JOB_WORDS.search(query or ""))
+
+
+def drop_job_boards(tasks: list[Task], mode: str, query: str) -> list[Task]:
+    """PERSON queries get no job_board task unless the query asks about jobs.
+
+    Job boards name no people, so for "ML engineers at Nvidia" the task only cost 5-10 s and a
+    task slot (p01, p04, h01, h02 in the 2026-12-04 eval: all NoBoardFound, 0 people). The prompt
+    says so too; this enforces it when the LLM adds one anyway. COMPANY queries keep theirs."""
+    if mode != "PERSON" or wants_jobs(query):
+        return tasks
+    kept = [t for t in tasks if t.kind != "job_board"]
+    if len(kept) < len(tasks):
+        print(f"INFO: planner: dropped {len(tasks) - len(kept)} job_board task(s), "
+              f"the query doesn't ask about jobs")
+    return kept
+
+
 async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[str, list[Task], RoleQuery | None]:
   """One LLM call that classifies the query and, for PERSON/COMPANY, plans source tasks.
 
@@ -181,7 +211,7 @@ async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[s
       ),
       schema=RoutedPlan,
   )
-  tasks = [] if result.mode == "GENERAL" else parse_tasks(result.tasks)
+  tasks = [] if result.mode == "GENERAL" else drop_job_boards(parse_tasks(result.tasks), result.mode, query)
   role = parse_role(result.role, result.role_terms) if result.mode == "PERSON" else None
   return result.mode, tasks, role
 

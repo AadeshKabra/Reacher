@@ -9,10 +9,80 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bs4 import BeautifulSoup
 
 from sources.client import USER_AGENT
+from sources.client import Resp
 from sources.company_site import (
-    _gunzip_capped, as_domain, canonical, extract_links, extract_page,
-    is_blocked, jsonld_people, locale_free_key, parse_sitemap, same_site, score_sitemap, score_url,
+    _gunzip_capped, _markdown_copy, as_domain, canonical, extract_links, extract_page,
+    is_blocked, jsonld_people, locale_free_key, markdown_alternate, markdown_text, parse_sitemap,
+    same_site, score_sitemap, score_url,
 )
+
+
+# --- Markdown copies (2026-12-04: NVIDIA research people pages) -------------
+
+NV_PAGE = "https://www.nvidia.com/en-gb/research/people/people-a-d/"
+NV_HTML = """<html><head><title>People A-D</title>
+<link rel="alternate" hreflang="de-de" href="https://www.nvidia.com/de-de/research/people/people-a-d/">
+<link rel="alternate" type="text/markdown" title="People A-D" href="https://www.nvidia.com/en-gb/research/people/people-a-d.md">
+</head><body><nav>GeForce RTX</nav><div id="app"></div></body></html>"""
+NV_MD = """#### [Timo Aila](https://research.nvidia.com/person/timo-aila)
+
+#### [Anima Anandkumar](https://research.nvidia.com/person/anima-anandkumar)
+
+![logo](https://www.nvidia.com/logo.png)
+- **William Dally**, Chief Scientist
+"""
+
+
+def test_markdown_alternate_found():
+    assert markdown_alternate(NV_HTML, NV_PAGE, "nvidia.com") == "https://www.nvidia.com/en-gb/research/people/people-a-d.md"
+
+
+def test_markdown_alternate_relative_and_rules():
+    rel = '<link rel="alternate" type="text/markdown; charset=utf-8" href="/team.md">'
+    assert markdown_alternate(rel, "https://x.com/team/", "x.com") == "https://x.com/team.md"
+    other_site = '<link rel="alternate" type="text/markdown" href="https://evil.example/team.md">'
+    assert markdown_alternate(other_site, "https://x.com/team/", "x.com") is None
+    language = '<link rel="alternate" hreflang="de" href="https://x.com/de/team/">'
+    assert markdown_alternate(language, "https://x.com/team/", "x.com") is None
+    assert markdown_alternate("<html></html>", "https://x.com/", "x.com") is None
+
+
+def test_markdown_text_keeps_names_and_profile_links():
+    text = markdown_text(NV_MD)
+    assert "Timo Aila (https://research.nvidia.com/person/timo-aila)" in text.splitlines()
+    assert "William Dally, Chief Scientist" in text
+    assert "#" not in text and "**" not in text and "logo" not in text
+
+
+class FakeSite:
+    def __init__(self, resp):
+        self.resp, self.asked = resp, []
+
+    async def get(self, url, **kw):
+        self.asked.append(url)
+        return self.resp
+
+
+def md_resp(body, ctype="text/markdown; charset=utf-8", status=200):
+    return Resp(url="u", status=status, content_type=ctype, body=body.encode(), encoding="utf-8")
+
+
+def test_markdown_copy_fetches_declared_url():
+    import asyncio
+    site = FakeSite(md_resp(NV_MD))
+    text = asyncio.run(_markdown_copy(site, NV_HTML, NV_PAGE, "nvidia.com"))
+    assert site.asked == ["https://www.nvidia.com/en-gb/research/people/people-a-d.md"]
+    assert "Anima Anandkumar" in text
+
+
+def test_markdown_copy_rejects_html_errors_and_missing():
+    import asyncio
+    assert asyncio.run(_markdown_copy(FakeSite(md_resp("<html>x</html>", "text/html")), NV_HTML, NV_PAGE, "nvidia.com")) is None
+    assert asyncio.run(_markdown_copy(FakeSite(md_resp(NV_MD, status=404)), NV_HTML, NV_PAGE, "nvidia.com")) is None
+    assert asyncio.run(_markdown_copy(FakeSite(None), NV_HTML, NV_PAGE, "nvidia.com")) is None   # robots said no
+    site = FakeSite(md_resp(NV_MD))
+    assert asyncio.run(_markdown_copy(site, "<html></html>", NV_PAGE, "nvidia.com")) is None
+    assert site.asked == []                                                     # nothing declared: no request
 
 
 # --- domains ----------------------------------------------------------------

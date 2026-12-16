@@ -13,6 +13,8 @@ class ScrapedPage:
     links: list[dict]
     success: bool
     need_js: bool = False
+    logo: str = ""        # sources path only: the site's logo (sources/images.py)
+    photo: str = ""       # sources path only: a single-person photo; used only on that person's own page
 
 
 async def scrape(url, client: httpx.AsyncClient):
