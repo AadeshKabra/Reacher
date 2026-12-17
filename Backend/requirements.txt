@@ -1,0 +1,37 @@
+# Backend runtime dependencies (what the deployed server installs), pinned to the versions in Backend/venv.
+# Eval, trace and fine-tuning scripts need more; install those into the venv by hand.
+
+# Web server and API
+fastapi==0.135.1
+starlette==0.52.1
+uvicorn==0.41.0
+python-multipart==0.0.22    # résumé uploads (UploadFile)
+sse-starlette==3.3.2
+python-dotenv==1.2.1
+nest-asyncio==1.6.0
+
+# Auth and storage
+PyJWT==2.11.0
+google-auth==2.48.0
+google-auth-oauthlib==1.2.4
+motor==3.7.1
+pymongo==4.16.0
+cryptography==46.0.5
+
+# LLM
+groq==0.37.1
+langchain-core==0.3.83
+langchain-groq==0.2.4
+pydantic==2.12.5
+
+# Fetching and parsing pages, résumés
+httpx==0.28.1
+requests==2.32.5
+beautifulsoup4==4.14.3
+trafilatura==2.0.0
+pypdf==6.6.2
+python-docx==1.2.0
+
+# Not here on purpose: browser-use (the browser agent, used only by the legacy pipeline and /enrich,
+# both imported lazily) and langchain-anthropic (only for LLM_PROVIDER=claude_cli with
+# USE_CLI_FOR_AGENT=false). Both stay in the local venv.

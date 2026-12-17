@@ -1,6 +1,6 @@
 import httpx
 from bs4 import BeautifulSoup
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import asyncio
 from urllib.parse import urlparse
 
@@ -15,6 +15,7 @@ class ScrapedPage:
     need_js: bool = False
     logo: str = ""        # sources path only: the site's logo (sources/images.py)
     photo: str = ""       # sources path only: a single-person photo; used only on that person's own page
+    social: list = field(default_factory=list)   # sources path only: SocialLink list (sources/social.py)
 
 
 async def scrape(url, client: httpx.AsyncClient):

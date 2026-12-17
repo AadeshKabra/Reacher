@@ -24,6 +24,7 @@ from sources.base import Found, Task, TaskResult
 from sources.client import Site, new_client
 from sources.company_site import extract_page, is_blocked
 from sources.images import page_images
+from sources.social import social_links
 
 SEARCH_URL = "https://html.duckduckgo.com/html/"
 BUDGET_S = 20.0
@@ -109,7 +110,7 @@ async def _run(site: Site, task: Task, result: TaskResult) -> None:
         page_title, text, people = extract_page(page.text, page.url)
         imgs = page_images(page.text, page.url)
         result.found.append(Found(url=page.url, source="web", title=page_title or title, text=text,
-                                  logo=imgs.logo, photo=imgs.photo))
+                                  logo=imgs.logo, photo=imgs.photo, social=social_links(page.text, page.url)))
         for person in people:
             result.found.append(Found(url=page.url, source="web", title=page_title or title, person=person))
         read.add(url)

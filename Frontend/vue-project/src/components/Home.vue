@@ -245,16 +245,47 @@
                                             </a>
                                             <span class="lead-email-addr" :title="lead.email">{{ lead.email }}</span>
                                         </template>
-                                        <a v-if="lead.source_url" :href="lead.source_url" target="_blank"
-                                            rel="noopener noreferrer" class="lead-btn source-btn">
-                                            Source
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                                                stroke-linejoin="round" aria-hidden="true">
-                                                <line x1="7" y1="17" x2="17" y2="7" />
-                                                <polyline points="8 7 17 7 17 16" />
-                                            </svg>
-                                        </a>
+                                        <div class="lead-links">
+                                            <a v-if="lead.linkedin" :href="lead.linkedin" target="_blank"
+                                                rel="noopener noreferrer" class="lead-icon-btn"
+                                                :aria-label="`${lead.name} on LinkedIn`" :title="`${lead.name} on LinkedIn`">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z" />
+                                                </svg>
+                                            </a>
+                                            <a v-else-if="lead.kind === 'person' && lead.name" :href="linkedinSearchUrl(lead)"
+                                                target="_blank" rel="noopener noreferrer" class="lead-icon-btn search"
+                                                :aria-label="`Search LinkedIn for ${lead.name}`"
+                                                :title="`No profile link found. Search LinkedIn for ${lead.name}`">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z" />
+                                                </svg>
+                                                <span class="search-mark" aria-hidden="true">?</span>
+                                            </a>
+                                            <!-- X is secondary: quiet when email or an exact LinkedIn exists,
+                                                 a full button only when it's the one direct channel -->
+                                            <a v-if="lead.x" :href="lead.x" target="_blank" rel="noopener noreferrer"
+                                                class="lead-icon-btn" :class="{ quiet: lead.email || lead.linkedin }"
+                                                :aria-label="`${lead.name} on X`" :title="`${lead.name} on X`">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                    <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z" />
+                                                </svg>
+                                            </a>
+                                            <a v-if="lead.orcid && lead.orcid !== lead.source_url" :href="lead.orcid"
+                                                target="_blank" rel="noopener noreferrer" class="lead-icon-btn orcid"
+                                                :aria-label="`${lead.name} on ORCID`" :title="`${lead.name} on ORCID`">iD</a>
+                                            <a v-if="lead.source_url" :href="lead.source_url" target="_blank"
+                                                rel="noopener noreferrer" class="lead-btn source-btn"
+                                                :title="sourceHost(lead.source_url)">
+                                                Source
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                                    stroke-linejoin="round" aria-hidden="true">
+                                                    <line x1="7" y1="17" x2="17" y2="7" />
+                                                    <polyline points="8 7 17 7 17 16" />
+                                                </svg>
+                                            </a>
+                                        </div>
                                     </footer>
                                 </article>
                             </div>
@@ -461,6 +492,23 @@ function onImageLoad(url, event) {
 
 function markImageFailed(url) {
     imageFailed.value = new Set(imageFailed.value).add(url);
+}
+
+// --- Profile links ---
+// lead.linkedin / lead.x / lead.orcid are exact profiles the person published (backend
+// profiles.py). Without one, people get a LinkedIn search in the user's own browser;
+// Reacher itself never fetches LinkedIn.
+function linkedinSearchUrl(lead) {
+    const q = [lead.name, lead.company].filter(s => typeof s === 'string' && s.trim()).join(' ');
+    return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}`;
+}
+
+function sourceHost(url) {
+    try {
+        return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+        return '';
+    }
 }
 
 function hasAllowedExtension(filename) {
@@ -1857,6 +1905,7 @@ main::-webkit-scrollbar-button {
 .message .lead-tags {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 4px;
     margin: 6px 0 0;
     padding: 0;
@@ -1864,6 +1913,7 @@ main::-webkit-scrollbar-button {
 }
 
 .message .lead-tag {
+    margin: 0;                /* not the chat's markdown `li + li` spacing, which pushed every tag after the first down */
     font-size: 0.72rem;
     line-height: 1.5;
     padding: 1px 8px;
@@ -1968,7 +2018,7 @@ main::-webkit-scrollbar-button {
 
 .lead-email-addr {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: 12ch;      /* when the address can't fit beside the links, the links wrap to a new row */
     font-size: 0.78rem;
     color: var(--text-secondary);
     overflow: hidden;
@@ -2004,8 +2054,70 @@ main::-webkit-scrollbar-button {
     filter: brightness(1.08);
 }
 
-.source-btn {
+.lead-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-left: auto;
+}
+
+.lead-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-hover);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.lead-icon-btn:hover {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+/* Secondary channel (X when email or LinkedIn exists): no ring, smaller, dimmer */
+.lead-icon-btn.quiet {
+    width: 26px;
+    height: 26px;
+    border-color: transparent;
+    color: var(--text-secondary);
+    opacity: 0.75;
+}
+
+.lead-icon-btn.quiet:hover {
+    opacity: 1;
+    border-color: transparent;
+}
+
+/* A search, not a known profile: dashed and dimmer, with a small "?" */
+.lead-icon-btn.search {
+    border-style: dashed;
+    color: var(--text-secondary);
+}
+
+.lead-icon-btn .search-mark {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--border-hover);
+    color: var(--text);
+    font-size: 0.55rem;
+    line-height: 13px;
+    text-align: center;
+}
+
+.source-btn {
     background: transparent;
     color: var(--text);
     border: 1px solid var(--border-hover);

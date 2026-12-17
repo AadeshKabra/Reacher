@@ -10,13 +10,11 @@ import json
 import os
 import time
 
-from browser_use import Browser
-from browser_use.agent.service import Agent
-from browser_use.browser.browser import BrowserConfig
 
 import employer
 import followup
 from images import attach_images
+from profiles import attach_profiles
 from llm_provider import LLMUnavailableError
 from planner import (
     COMPANY_PLANNER_PROMPT, COMPANY_SYNTHESIZER_PROMPT, generate_plan, route_and_plan, synthesize_results,
@@ -61,6 +59,7 @@ def results_to_pages(results: list[TaskResult]) -> list[ScrapedPage]:
                 page = pages[f.url] = ScrapedPage(url=f.url, title=f.title, text="", links=[], success=True)
             page.logo = page.logo or f.logo or ""
             page.photo = page.photo or f.photo or ""
+            page.social.extend(s for s in f.social if s not in page.social)
             if f.person:
                 p = f.person
                 fields = [p.name, p.title, p.company, p.email or "", p.profile_url or ""]
@@ -271,6 +270,10 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule
             report["role_conflicts"] = counts["conflict"]
     profile = resume_profile.model_dump() if hasattr(resume_profile, "model_dump") else resume_profile
     data["leads"] = rank_leads(data.get("leads") or [], pages, profile, companies=not check_titles)
+    # Profiles first: a better source page (a GitHub profile) can then also give the photo.
+    data["leads"] = attach_profiles(data["leads"], pages, companies=not check_titles)
+    linked = {k: sum(1 for lead in data["leads"] if lead.get(k)) for k in ("linkedin", "x", "orcid", "evidence_url")}
+    print("INFO: profiles: " + ", ".join(f"{k} {v}" for k, v in linked.items()))   # counts only
     data["leads"] = attach_images(data["leads"], pages, companies=not check_titles)
     pictured = sum(1 for lead in data["leads"] if lead.get("image"))
     print(f"INFO: images: {pictured} of {len(data['leads'])} leads")
@@ -310,10 +313,22 @@ async def _render_js_pages(pages, llm, instruction):
     for page in pages:
         if not page.need_js:
             continue
-        agent = Agent(llm=llm, task=f"Go to {page.url} and {instruction}", browser=browser, max_actions_per_step=3, max_input_tokens=16000)
+        from browser_use.agent.service import Agent   # legacy path only; not installed on the server
+        agent = Agent(llm=llm, task=f"Go to {page.url} and {instruction}", browser=get_browser(), max_actions_per_step=3, max_input_tokens=16000)
         result = await agent.run()
         page.text = result.final_result() or ""
         page.success = True
 
 
-browser = Browser(config=BrowserConfig(headless=True))
+_browser = None
+
+
+def get_browser():
+    """One shared headless browser for the browser agent, made on first use. Only the legacy
+    pipeline and /enrich use it; the default sources pipeline never starts a browser."""
+    global _browser
+    if _browser is None:
+        from browser_use import Browser
+        from browser_use.browser.browser import BrowserConfig
+        _browser = Browser(config=BrowserConfig(headless=True))
+    return _browser

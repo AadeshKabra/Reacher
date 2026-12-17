@@ -26,6 +26,7 @@ import time
 from sources.base import Found, PersonRecord, Task, TaskResult
 from sources.client import Site, new_client
 from sources.images import clean_image_url
+from sources.social import github_links
 
 API = "https://api.github.com"
 TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
@@ -179,12 +180,16 @@ async def _run(site: Site, task: Task, result: TaskResult) -> None:
         people.append((employee, sum(commits[u].values()), u, profile, name))
     people.sort(key=lambda p: (p[0], p[1]), reverse=True)
 
-    for employee, _n, u, profile, name in people[:MAX_PEOPLE]:
+    chosen = people[:MAX_PEOPLE]
+    # LinkedIn/X the person listed on their profile (sources/social.py). One call each, at most 8.
+    accounts = await asyncio.gather(*(_get(site, f"/users/{u}/social_accounts") for _e, _n, u, _p, _nm in chosen))
+    for (employee, _n, u, profile, name), accts in zip(chosen, accounts):
         url = profile.get("html_url") or f"https://github.com/{u}"
         text = describe(profile, name, commits[u], employee)
         title = f"{name} (@{u}) - GitHub"
         result.found.append(Found(url=url, source="github", title=title, text=text,
-                                  photo=clean_image_url(profile.get("avatar_url"))))
+                                  photo=clean_image_url(profile.get("avatar_url")),
+                                  social=github_links(profile, name, accts if isinstance(accts, list) else None)))
         result.found.append(Found(url=url, source="github", title=title, person=PersonRecord(
             name=name, title="", company=(profile.get("company") or "").strip().lstrip("@") if employee else "",
             email=(profile.get("email") or None), profile_url=url)))

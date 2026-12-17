@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from llm_provider import claude_code_invoke
+from llm_provider import llm_invoke
 from pymongo.errors import DuplicateKeyError
 from crypto_store import decrypt_field, encrypt_field
 from dataclasses import dataclass, field
@@ -171,7 +171,7 @@ def _format_facts(facts: list[dict]) -> str:
 async def propose_memory_ops(message: str, mode: str, recent: list[str], facts: list[dict]) -> list[MemoryOp]:
     """Ask the LLM which memory ops the latest message implies. Never raises: [] on any failure."""
     try:
-        result = await claude_code_invoke(
+        result = await llm_invoke(
             system=MEMORY_SYSTEM,
             user=MEMORY_PROMPT.format(
                 facts=_format_facts(facts),

@@ -1,0 +1,79 @@
+# Render Blueprint: Reacher's frontend and backend as one system on Render's free plan.
+# Dashboard → New → Blueprint → pick this repo. Secrets marked `sync: false` are asked for once.
+#
+# The browser only ever talks to the static site. Its /api/* rewrite forwards to the backend,
+# so the login cookie stays first-party (every *.onrender.com subdomain is a separate site to
+# browsers, and a cookie set by the backend's own address would not be sent).
+# Full checklist: "Deploying to Render" in Backend/README.md.
+
+services:
+  # FastAPI backend (Docker, free instance: 512 MB, sleeps after 15 idle minutes)
+  - type: web
+    name: reacher-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Backend/Dockerfile
+    dockerContext: ./Backend
+    healthCheckPath: /
+    envVars:
+      - key: LLM_PROVIDER
+        value: groq
+      # Qwen found 2-3x more people than gpt-oss-120b on the same pages (README, Phase 1b).
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
+      # Groq's free plan: 8K input tokens and 1,000 output tokens a minute for Qwen.
+      # These three keep a search under both. Remove them on Groq's paid Developer plan.
+      - key: SYNTH_TEXT_BUDGET
+        value: "16000"
+      - key: SYNTH_MAX_LEADS
+        value: "8"
+      - key: GROQ_MAX_TOKENS
+        value: "1000"
+      # Searches per user per UTC day. The free Groq plan is ~20 queries a day in total.
+      - key: DAILY_QUERY_LIMIT
+        value: "5"
+      - key: COOKIE_SECURE
+        value: "true"
+      # Change both if Render gives the static site a different address.
+      - key: FRONTEND_URL
+        value: https://reacher.onrender.com
+      - key: OAUTH_REDIRECT_URI
+        value: https://reacher.onrender.com/api/callback
+      # Uploaded in the dashboard as a Secret File named client_secret.json
+      - key: CLIENT_SECRET_FILE
+        value: /etc/secrets/client_secret.json
+      - key: GROQ_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: REACHER_MASTER_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: MONGODB_CONNECTION_STRING
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: CLIENT_SECRET
+        sync: false
+
+  # Vue frontend (static, free, never sleeps)
+  - type: web
+    name: reacher
+    runtime: static
+    rootDir: Frontend/vue-project
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_BACKEND_URL
+        value: /api
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      # Order matters: API first, then every other path to the single-page app.
+      - type: rewrite
+        source: /api/*
+        destination: https://reacher-api.onrender.com/*
+      - type: rewrite
+        source: /*
+        destination: /index.html

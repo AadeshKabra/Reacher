@@ -1,0 +1,29 @@
+# Keep the image small and free of secrets: only the runtime code goes in.
+
+# Secrets: set them on the host instead (render.yaml lists them)
+.env
+.env.*
+client_secret*.json
+
+# Local environment and caches
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Large or local-only files
+*.gguf
+Modelfile
+*.gif
+*.png
+eval/
+trace_collection/
+docs/
+all_synthetic_traces.json
+few_shot_examples.json
+tests.json
+eval_results.json
+eval_tasks.json
+finetune_ollama_browser_agent.md
+TODO.txt
+README.md

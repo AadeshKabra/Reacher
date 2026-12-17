@@ -1,14 +1,15 @@
+from dotenv import load_dotenv
+load_dotenv()   # first, so every module that reads a setting at import time sees Backend/.env too
+
 from fastapi import FastAPI, UploadFile, File, Request, Depends, HTTPException, BackgroundTasks, Path
 from contextlib import asynccontextmanager
 import jwt
 import secrets
 from fastapi.middleware.cors import CORSMiddleware
-from browser_use import Browser, SystemPrompt
-from browser_use.agent.service import Agent
-from browser_use.agent.views import AgentOutput
-from browser_use.browser.browser import BrowserConfig
-from llm_provider import get_agent_llm, claude_code_invoke, LLMUnavailableError
+from usage import DAILY_LIMIT_MESSAGE, take_query_slot
+from llm_provider import get_agent_llm, llm_invoke, LLMUnavailableError
 from sources.images import clean_image_url
+from sources.social import linkedin_url, orcid_url, x_url
 from langchain_core.messages import BaseMessage
 from collections import deque
 from threading import Lock
@@ -24,7 +25,7 @@ import nest_asyncio
 nest_asyncio.apply()
 import asyncio
 from datetime import datetime, timezone, timedelta
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlparse
 from pymongo import MongoClient
 from pymongo.errors import OperationFailure
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -46,16 +47,6 @@ from memory import (
     FactKind, MAX_TEXT, MAX_FACTS,
 )
 
-
-class CustomSystemPrompt(SystemPrompt):
-    def __init__(self, *args, task_examples="", **kwargs):
-        super().__init__(*args, **kwargs)
-        self.task_examples = task_examples
-
-
-    def important_rules(self):
-        existing = super().important_rules()
-        return existing + "\n" + SYSTEM_PROMPT + "\n" + self.task_examples
 
 class ChatRequest(BaseModel):
     session_id: str
@@ -204,6 +195,21 @@ def memory_callback(data):
 
 
 async def run_agent(task):
+    # browser_use is imported here, not at the top: only these browser-agent paths need it, and
+    # the deployed server doesn't install it (see requirements.txt).
+    from browser_use import Browser, SystemPrompt
+    from browser_use.agent.service import Agent
+    from browser_use.browser.browser import BrowserConfig
+
+    class CustomSystemPrompt(SystemPrompt):
+        def __init__(self, *args, task_examples="", **kwargs):
+            super().__init__(*args, **kwargs)
+            self.task_examples = task_examples
+
+        def important_rules(self):
+            existing = super().important_rules()
+            return existing + "\n" + SYSTEM_PROMPT + "\n" + self.task_examples
+
     with memory_lock:
         live_memory.clear()
 
@@ -291,12 +297,23 @@ async def lifespan(app: FastAPI):
             await coll.create_index("user_id", unique=True)
         except Exception as e:
             print(f"WARNING: could not create {name} index: {e}")
+    if usage_collection is not None:
+        try:   # one counter per user per day (take_query_slot)
+            await usage_collection.create_index([("user_id", 1), ("day", 1)], unique=True)
+        except Exception as e:
+            print(f"WARNING: could not create usage index: {e}")
     yield
 
 
 app = FastAPI(lifespan=lifespan)
 
-origins = ["http://localhost:5173"]
+# Deployment settings. Defaults are local development; render.yaml sets the deployed values.
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+OAUTH_REDIRECT_URI = os.getenv("OAUTH_REDIRECT_URI", "http://localhost:8000/callback")
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").strip().lower() == "true"   # true on HTTPS
+DAILY_QUERY_LIMIT = int(os.getenv("DAILY_QUERY_LIMIT", "0") or 0)              # per user; 0 = no limit
+
+origins = [o.strip().rstrip("/") for o in os.getenv("FRONTEND_ORIGINS", FRONTEND_URL).split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware, 
     allow_origins=origins,
@@ -333,8 +350,6 @@ if not JWT_SECRET:
 JWT_ALGORITHM = "HS256"
 TOKEN_COOKIE = "reacher_token"
 TOKEN_TTL = timedelta(days=7)
-FRONTEND_URL = "http://localhost:5173"
-
 llm = get_agent_llm()
 live_memory = deque(maxlen=100)
 memory_lock = Lock()
@@ -346,7 +361,7 @@ CLIENT_SECRET = os.getenv("CLIENT_SECRET")
 SCOPES = ['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/userinfo.profile']
 
 OAUTH_STATE_COOKIE = "oauth_state"
-OAUTH_STATE_PATH = "/callback"
+OAUTH_STATE_PATH = urlparse(OAUTH_REDIRECT_URI).path or "/callback"   # "/api/callback" behind the static site's rewrite
 OAUTH_STATE_TTL_SECONDS = 600
 
 _mongo_uri = _mongo_connection_uri()
@@ -360,12 +375,14 @@ if mongo_client is not None:
     chats_collection = mongo_db["chats"]
     user_keys_collection = mongo_db["user_keys"]
     user_memory_collection = mongo_db["user_memory"]
+    usage_collection = mongo_db["usage"]
 else:
     mongo_db = None
     users_collection = None
     chats_collection = None
     user_keys_collection = None
     user_memory_collection = None
+    usage_collection = None
 
 
 user_current_chat = {}
@@ -427,7 +444,7 @@ async def callback(request: Request, code: str, state: str):
         return _clear_oauth_state(JSONResponse({"error": "Invalid state"}, status_code=400))
 
     flow = Flow.from_client_secrets_file(CLIENT_SECRET_FILE, scopes=SCOPES, state=state)
-    flow.redirect_uri = "http://localhost:8000/callback"
+    flow.redirect_uri = OAUTH_REDIRECT_URI
     flow.fetch_token(code=code)
 
     credentials = flow.credentials
@@ -452,7 +469,7 @@ async def callback(request: Request, code: str, state: str):
         max_age=int(TOKEN_TTL.total_seconds()),
         httponly=True,
         samesite="lax",
-        secure=False,  # localhost runs over plain HTTP; turn on with HTTPS
+        secure=COOKIE_SECURE,
         path="/",
     )
     return response
@@ -486,14 +503,14 @@ def me(user: dict = Depends(get_current_user)):
 @app.post("/logout")
 def logout():
     response = JSONResponse({"ok": True})
-    response.delete_cookie(TOKEN_COOKIE, path="/", samesite="lax", httponly=True)
+    response.delete_cookie(TOKEN_COOKIE, path="/", samesite="lax", httponly=True, secure=COOKIE_SECURE)
     return response
 
 
 @app.get("/auth/google")
 def google_login():
     flow = Flow.from_client_secrets_file(CLIENT_SECRET_FILE, scopes=SCOPES)
-    flow.redirect_uri = "http://localhost:8000/callback"
+    flow.redirect_uri = OAUTH_REDIRECT_URI
     authorization_url, state = flow.authorization_url(access_type='offline', prompt='select_account')
 
     response = RedirectResponse(authorization_url)
@@ -503,14 +520,14 @@ def google_login():
         max_age=OAUTH_STATE_TTL_SECONDS,
         httponly=True,
         samesite="lax",
-        secure=False,  # localhost runs over plain HTTP; turn on with HTTPS
+        secure=COOKIE_SECURE,
         path=OAUTH_STATE_PATH,
     )
     return response
 
 
 def _clear_oauth_state(response):
-    response.delete_cookie(OAUTH_STATE_COOKIE, path=OAUTH_STATE_PATH, samesite="lax", httponly=True)
+    response.delete_cookie(OAUTH_STATE_COOKIE, path=OAUTH_STATE_PATH, samesite="lax", httponly=True, secure=COOKIE_SECURE)
     return response
     
 
@@ -641,7 +658,7 @@ async def _update_memory_safely(user_id: str, message: str, mode: str, recent: l
 
 async def _classify_mode(message: str) -> str:
     """Fallback classifier, used only when route_and_plan's reply can't be parsed."""
-    text = await claude_code_invoke(
+    text = await llm_invoke(
         system="You are a classifier. Respond with exactly one word.",
         user=(
             "Classify this query into exactly one category:\n"
@@ -662,6 +679,9 @@ async def process_query(
 ):
     now = datetime.now(timezone.utc)
     user_id = current_user["email"]
+
+    if not await take_query_slot(usage_collection, user_id, DAILY_QUERY_LIMIT, now):
+        return JSONResponse({"error": DAILY_LIMIT_MESSAGE.format(limit=DAILY_QUERY_LIMIT)}, status_code=429)
 
     existing_chat = await chats_collection.find_one({"session_id": query.session_id}, {"user_id": 1})
     if existing_chat and existing_chat.get("user_id") != user_id:
@@ -707,7 +727,7 @@ async def process_query(
         if ctx.facts:
             system += f"\n\nWhat the user has told Reacher before (respect it):\n{ctx.text}"
 
-        direct_text = await claude_code_invoke(system=system, user=query.message)
+        direct_text = await llm_invoke(system=system, user=query.message)
         result = {"summary": direct_text, "leads": []}
 
     summary, leads = normalize_result(result)
@@ -716,6 +736,10 @@ async def process_query(
             lead["domain"] = _clean_domain(lead.get("domain"))
             lead["image"] = clean_image_url(lead.get("image"))     # the browser loads it directly
             lead["image_kind"] = lead.get("image_kind") if lead["image"] and lead.get("image_kind") in ("logo", "photo") else None
+            lead["linkedin"] = linkedin_url(lead.get("linkedin"))   # links on the card: exact profiles only
+            lead["x"] = x_url(lead.get("x"))
+            lead["orcid"] = orcid_url(lead.get("orcid"))
+            lead["kind"] = lead.get("kind") if lead.get("kind") in ("person", "company") else None
     kept = apply_exclusions(leads, ctx.facts)
     if len(kept) != len(leads):
         print(f"INFO: exclusions removed {len(leads) - len(kept)} lead(s)")   # count only, no names
@@ -863,6 +887,7 @@ async def delete_all_memory(current_user: dict = Depends(get_current_user)):
 
 
 async def find_contact_for_person(person, browser, llm, timeout=45):
+    from browser_use.agent.service import Agent   # local-only dependency, see run_agent
     task = (
         f"Find the email address for {person["name"]},"
         f"{person['title']} at {person['company']}."
@@ -908,7 +933,7 @@ async def enrich_contacts(session_id: str, user: dict = Depends(get_current_user
 
     async def event_stream():
         for person in needs_enrichment:
-            contact = await find_contact_for_person(person, pipeline.browser, llm, timeout=45)
+            contact = await find_contact_for_person(person, pipeline.get_browser(), llm, timeout=45)
             yield {
                 "event": "contact_info found",
                 "data": json.dumps({

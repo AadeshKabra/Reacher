@@ -10,14 +10,16 @@ This README holds the **development plan for improving search results**, so the 
 |---|---|---|
 | 0 | Eval harness and baseline | **Done.** Harness in `eval/`; baseline = `eval/results/20261124-203206-rejudged.json` (see "Phase 0 baseline" below) |
 | 1 | In-house source layer: planner-orchestrated tasks, direct sources, own crawler, real page content | **Done.** Sources: `company_site`, `job_board`, `web_query`, `openalex`, `github_org` (last two added 2026-11-30). Open: page cache, duplicate tasks. Workday/Workable boards deferred (people first) |
-| 1b | LLM provider switch (`llm_invoke`, Groq gpt-oss-120b for deployment) | Not started. Do before Phase 2 |
+| 1b | LLM provider switch (`llm_invoke`, Groq for deployment) | **Built and measured 2026-12-16/17.** `LLM_PROVIDER=groq` (default) or `claude_cli` (local `.env`). Eval judge pinned to Claude. Deployed model: **Qwen 3.8 27B** on Groq's free plan with `SYNTH_TEXT_BUDGET`, `SYNTH_MAX_LEADS=8`, `GROQ_MAX_TOKENS=1000`: quick set 0 errors, 1.8 verified useful leads per query vs Claude's 2.4 (gpt-oss: 1.0). See Phase 1b. Tests: `eval/test_llm_provider.py` |
 | 2 | Grounded extraction and verification | **Done 2026-11-30.** `verify.py` checks every lead against the fetched pages (sources path); evidence quotes; unconfirmed titles shown in the UI. Not yet measured with the eval |
 | 3 | Transparent ranking | **Done 2026-11-30.** `ranking.py`: grounded match tags (school, past company, role, location, skills) from the text around each name on its source pages, score in code, tags on lead cards. Not yet eval-measured |
-| 3b | Lead card images | **Built 2026-12-15, not yet seen in the UI.** `sources/images.py` reads a logo (JSON-LD `Organization.logo`, apple-touch-icon, large or SVG icon) and a one-person photo (JSON-LD `Person.image` when the page names one person, else `og:image` with no banner/logo/icon words in its path) from HTML already fetched; GitHub gives `avatar_url`. `images.attach_images` (after ranking) gives a company lead the logo of a source page on its own domain, and fills a missing `domain` when the source host is plainly the company's (careers.microsoft.com → microsoft.com). A person lead gets a photo only from a page whose title has their first and last name (`ranking.owns_page`), never from team or search pages. Lead fields `image` + `image_kind` (logo/photo); `app.py` lets only https URLs through. Card order: `lead.image` → Google favicon → initials. Tests: `eval/test_images.py` |
+| 3b | Lead card images | **Done 2026-12-15, seen working in the UI** (needed `loading="lazy"` removed: Chrome never loads a lazy image hidden with `v-show`). `sources/images.py` reads a logo (JSON-LD `Organization.logo`, apple-touch-icon, large or SVG icon) and a one-person photo (JSON-LD `Person.image` when the page names one person, else `og:image` with no banner/logo/icon words in its path) from HTML already fetched; GitHub gives `avatar_url`. `images.attach_images` (after ranking) gives a company lead the logo of a source page on its own domain, and fills a missing `domain` when the source host is plainly the company's (careers.microsoft.com → microsoft.com). A person lead gets a photo only from a page whose title has their first and last name (`ranking.owns_page`), never from team or search pages. Lead fields `image` + `image_kind` (logo/photo); `app.py` lets only https URLs through. Card order: `lead.image` → Google favicon → initials. Tests: `eval/test_images.py` |
+| 3c | Profile links and best source | **Built 2026-12-15, not yet eval-measured.** Reacher still never fetches LinkedIn or X (login walls, bot blocks, terms). `sources/social.py` keeps only links people published themselves: LinkedIn/X icons on fetched pages (each tied to the text of its card), GitHub `twitter_username`, website field and `/users/{u}/social_accounts` (one extra call per person, ≤8), and the ORCID from OpenAlex (linked only: `pub.orcid.org/robots.txt` disallows everything). `profiles.attach_profiles` (before images) gives a person `linkedin` / `x` / `orcid` only when the link's card text has their name and exactly one distinct link of that kind does, and moves `source_url` to the most useful fetched page that shows the name: a page about them > a page listing them > OpenAlex; OpenAlex-only leads link their ORCID. `evidence_url` keeps the page the quote came from. Cards: LinkedIn/X/ORCID icon buttons; without an exact LinkedIn, people get a dashed "search LinkedIn" button (a people search in the user's own browser). Checked 2026-12-15: GitHub for Intuit gave X for 3 of 8 engineers, LinkedIn for none. Tests: `eval/test_profiles.py` |
 | 3.5 | Encrypt sensitive fields | **Partly done.** `crypto_store.py` encrypts memory facts; `resume_text` and chat `content` are still plain |
 | 4 | User memory | **Mostly done.** Facts, panel, `/memory` endpoints, planner/synthesizer context, exclusion filter. Left: chat-turn history, `seen_leads`, 👍 / not relevant |
 | 5 | Speed and robustness | **Started.** Classifier merged into planner (`route_and_plan`), memory call gated, default model Sonnet 5.5 |
 | E2 | Bounded follow-up round (planner reacts to results) | **Built 2026-12-01, not eval-measured.** `followup.py` + `pipeline.gather_results`; see "E2: follow-up round" below. `REACHER_FOLLOWUP=0` turns it off |
+| D | Deployment on Render | **Prepared 2026-12-16, not yet deployed.** `render.yaml`, `Dockerfile`, `requirements.txt`; see "Deploying to Render" |
 | 6 | Parallel browser agents (escalation only) | Later. See "Orchestrator and parallel agents" |
 
 **Who builds what:** each step is tagged **[You]** (the developer writes it), **[Claude]** (Claude writes it) or **[Pair]** (designed together first).
@@ -356,6 +358,34 @@ Every eval lead for "SWE engineers from UMD at Meta" was a real Meta *researcher
 
 **Why:** every LLM call goes through `claude_code_invoke` in `llm_provider.py`, which runs the Claude Code CLI on a personal subscription. That can't be the production setup. Do this **before Phase 2**: Phase 2 tunes the extraction prompts, and they should be tuned on the model that will actually ship.
 
+**Built 2026-12-16.** What shipped, against the plan below:
+- `llm_invoke(system, user, schema=None, provider=None)` in `llm_provider.py`; every caller was renamed. `LLM_PROVIDER` is read on each call (not at import: `app.py` runs `load_dotenv()` after importing the module, which also meant `.env`'s `CLAUDE_CODE_*` values were ignored before).
+- **Default is `groq`**, so a server with no setting uses Groq. The developer's local `.env` sets `LLM_PROVIDER=claude_cli`.
+- Groq: the official `groq` SDK, `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROQ_REASONING_EFFORT` (medium), `GROQ_MAX_TOKENS` (8192), `GROQ_TIMEOUT` (90 s). Schemas go in the prompt as before, with Groq's JSON mode on; a reply of the wrong shape gets one retry. The SDK retries 429 and 5xx twice, honouring `retry-after`; after that, 429 becomes `LLMUnavailableError(limit_reached=True)` and 413 (prompt over the plan's tokens-per-minute cap) a clear error. Each call logs `INFO: llm groq <model>: in N, out N tokens`.
+- `get_agent_llm` returns `ChatGroq` on `groq`; on `claude_cli` it keeps `USE_CLI_FOR_AGENT`.
+- The eval judge calls `llm_invoke(..., provider="claude_cli")`.
+- **Free plan (Groq's rate-limits page, 2026-12-16):** gpt-oss-120b 10 requests/min, 100/day, 8K tokens/min, 200K/day. One query is about 4–6 calls, and the synthesizer sends up to 3,000 characters per page, so a 10+ page query can hit the 8K/min cap in one call. The paid Developer plan is about $0.15 / $0.60 per million tokens. Ollama Cloud dropped its free usage on 2026-11-09 (now pay as you go, same price for gpt-oss:120b).
+
+**Quick-set comparison (2026-12-16, judge = Claude for all three; `eval/results/20261217-04*`):**
+
+| | Claude (`claude_cli`) | Groq free, no budget | Groq free, `SYNTH_TEXT_BUDGET=16000` |
+|---|---|---|---|
+| Errors (of 5) | 0 | 2 (413: over 8K tokens/minute) | 0 |
+| Leads per query | 6.4 | 0.6 | 1.8 |
+| Request match (0-3) | 1.47 | 1.67 | 1.78 |
+| Useful share of judged leads | 0.53 | 0.67 | 0.67 |
+| **Verified useful leads per query** | **2.4** | 0.4 | **1.0** |
+| Fabricated | 0 | 0 | 0 |
+| Latency mean | 34.6 s | 25.0 s | 24.8 s |
+
+**Qwen on Groq (2026-12-17, `GROQ_MODEL=qwen/qwen3.8-27b`, budget 16000; `eval/results/20261217-050748-*`):** 0 fabricated, request match 1.93, useful share 0.74, **verified useful leads per query 3.2 vs Claude's 2.4** (counted over all 5 queries), latency 24.8 s. But **2 of 5 queries failed**: the free plan caps Qwen at **1,000 output tokens per minute** (OTPM; "Requested 1029"), and the synthesizer writes 1,000-1,500. On one query with identical pages (budget on), gpt-oss extracted 2-3 people, Qwen 6, Claude 7; a prompt rule asking for every plausible person helped Claude (13) but not either Groq model. gpt-oss with `reasoning_effort=high` got Groq's 400 "Failed to validate JSON" (JSON mode), which `llm_invoke` doesn't retry yet.
+
+**Qwen fitted to the free plan (2026-12-17; `eval/results/20261217-052018-*`):** `SYNTH_MAX_LEADS=8` plus short-output rules in every synthesizer prompt (`planner.output_rules()`: relevance at most 15 words, evidence 5-15 words, summary 2 sentences) brought the synthesizer's reply to 387-898 tokens. `GROQ_MAX_TOKENS=1000` is also needed: Groq refuses a request up front when it *expects* the reply to exceed 1,000 output tokens, and a run without it failed its first two queries with the exact sizes of the previous run's replies. Result: **0 errors**, 5.0 leads per query, request match 1.84, useful share 0.72, useful leads per query 3.6 (Claude 3.4), **verified useful leads per query 1.8** (Claude 2.4), latency 18.0 s. The verified gap is mostly a01 (UMD alumni at Meta): 8 leads all judged useful, but alumni leads have no page check, so none count as verified. These are the deployed settings (`render.yaml`). Also added: Groq's 400 "Failed to validate JSON" now gets the same one retry as a reply that doesn't match the schema.
+
+Groq's gpt-oss leads are as precise or more, but there are far fewer of them. Without the budget, single-query p01 on Groq gave 4 leads vs Claude's 9-11 in earlier runs, so most of the gap is the model extracting fewer people from the same pages, not only the shorter text. Next: compare the synthesizer's input and output on one query (same pages, both models) before changing prompts or models.
+
+The original plan:
+
 - **[Pair]** Replace `claude_code_invoke` with `llm_invoke(system, user, schema=None)`. `LLM_PROVIDER` picks the backend:
   - `claude_cli`: today's behaviour, for local development.
   - `groq`: an OpenAI-compatible client with the model `openai/gpt-oss-120b` and structured (JSON) output. The same client also works for Ollama Cloud and OpenRouter.
@@ -366,6 +396,45 @@ Every eval lead for "SWE engineers from UMD at Meta" was a real Meta *researcher
 - **The eval judge stays on Claude locally** (`claude_cli`). It never ships, and a fixed judge keeps scores comparable across pipeline models.
 - **Measure:** run the quick set with `LLM_PROVIDER=claude_cli` and with `groq`, then `--compare`. Watch verified useful leads, fabricated leads and latency. If gpt-oss is clearly worse at extraction, look at the prompt and the input size before switching models.
 - **Later, only if rate limits hit:** a small fast model for classification and the larger model for synthesis.
+
+## Deploying to Render
+
+Both parts run on Render's free plan, described in `render.yaml` at the repo root (a Render Blueprint):
+
+| Service | Render type | What it runs |
+|---|---|---|
+| `reacher` | Static Site (free, never sleeps) | `Frontend/vue-project`, built with `VITE_BACKEND_URL=/api` |
+| `reacher-api` | Web Service, Docker, free (512 MB, sleeps after 15 idle minutes, ~1 min to wake) | `Backend/Dockerfile`: uvicorn, `LLM_PROVIDER=groq` |
+
+**One site for the browser.** Every `*.onrender.com` subdomain is a separate site to browsers, so a login cookie set by `reacher-api.onrender.com` would not be sent from `reacher.onrender.com` (`SameSite=Lax`). The static site therefore rewrites `/api/*` to the backend, and the browser only ever talks to `reacher.onrender.com`. Render documents rewrites to a full URL but doesn't say whether redirects, `Set-Cookie` and 30-60 s requests pass through, so **check sign-in first** after deploying. If it fails: a custom domain (`app.` + `api.` of one domain), or serve `dist/` from FastAPI as one service.
+
+**Deployment settings** (all default to local development, so nothing changes on this machine):
+
+| Variable | Deployed value | What it does |
+|---|---|---|
+| `LLM_PROVIDER` | `groq` (the default) | See Phase 1b |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Found 2-3x more people than gpt-oss-120b (Phase 1b) |
+| `SYNTH_MAX_LEADS`, `GROQ_MAX_TOKENS` | `8`, `1000` | Keep the reply under Qwen's free 1,000 output tokens/minute. Remove on the paid plan |
+| `SYNTH_TEXT_BUDGET` | `16000` | Total characters of page text sent to the synthesizer (`planner.page_char_limit`), so the prompt fits Groq's free 8K tokens/minute. Remove on the paid plan |
+| `DAILY_QUERY_LIMIT` | `5` | Searches per user per UTC day (`usage.py`, Mongo `usage` collection). The free Groq plan is ~20 queries a day in total |
+| `FRONTEND_URL`, `FRONTEND_ORIGINS` | `https://reacher.onrender.com` | Post-login redirect; CORS |
+| `OAUTH_REDIRECT_URI` | `https://reacher.onrender.com/api/callback` | Google sign-in callback; the state cookie's path follows it |
+| `COOKIE_SECURE` | `true` | `Secure` cookies on HTTPS |
+| `CLIENT_SECRET_FILE` | `/etc/secrets/client_secret.json` | Google OAuth client file, uploaded as a Render Secret File |
+
+`app.py` now runs `load_dotenv()` before any other import, so settings read at import time also come from `Backend/.env`.
+
+**Not on the server:** browser-use and langchain-anthropic. The browser agent is only used by the legacy pipeline (`REACHER_PIPELINE=legacy`) and `/enrich` (not called by the frontend), and both now import it inside the function; `pipeline.get_browser()` makes the browser on first use. So the image needs no Chromium. `requirements.txt` lists the server's packages only; checked 2026-12-16 by installing it into an empty venv and importing the app.
+
+**Steps (dashboard work, done by the developer):**
+1. Push the branch to GitHub. In Render: New → Blueprint → this repo.
+2. Fill in the `sync: false` secrets (`GROQ_API_KEY`, `JWT_SECRET`, `REACHER_MASTER_KEY`, `GITHUB_TOKEN`, `MONGODB_CONNECTION_STRING`, `CLIENT_ID`, `CLIENT_SECRET`), and add the Google client JSON under `reacher-api` → Environment → Secret Files as `client_secret.json`.
+3. If Render gave a service another address (a name already taken), update the `/api/*` rewrite destination, `FRONTEND_URL` and `OAUTH_REDIRECT_URI`.
+4. Google Cloud Console → the OAuth client: add `https://reacher.onrender.com` as an authorized JavaScript origin and `https://reacher.onrender.com/api/callback` as a redirect URI.
+5. MongoDB Atlas → Network Access: allow Render's outbound IPs (`reacher-api` → Connect → Outbound), or 0.0.0.0/0 for a short test.
+6. Check: open the site, sign in, run one search, upload a résumé.
+
+**Before inviting people you don't know:** a short privacy note and a "delete my data" option (users upload résumés). Render may also suspend a free service that sends "an uncommonly high volume" of outbound traffic; the daily cap keeps page fetching modest.
 
 ## Phase 2: Grounded extraction and verification
 

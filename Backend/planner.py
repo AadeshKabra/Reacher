@@ -1,6 +1,7 @@
 import json
+import os
 import re
-from llm_provider import claude_code_invoke, PlanResponse, RoutedPlan, SynthesisResponse
+from llm_provider import llm_invoke, PlanResponse, RoutedPlan, SynthesisResponse
 from resume_profile import format_resume_profile
 from role import RoleQuery, parse_role
 from sources import Task, parse_tasks
@@ -56,7 +57,7 @@ def parse_json(text: str):
 
 async def generate_plan(query, prompt=None, profile=None, memory="No memory yet"):
   prompt = prompt or PLANNER_PROMPT
-  result = await claude_code_invoke(
+  result = await llm_invoke(
       system="You are a research planner. Respond with only valid JSON.",
       user=prompt.format(
           query=query,
@@ -202,7 +203,7 @@ async def route_and_plan(query, profile=None, memory="No memory yet") -> tuple[s
   role is None unless a PERSON query asks for a particular job (role.py checks leads against it).
   Invalid tasks are dropped one by one (sources.parse_tasks).
   """
-  result = await claude_code_invoke(
+  result = await llm_invoke(
       system="You are a query router and research planner. Respond with only valid JSON.",
       user=ROUTE_AND_PLAN_PROMPT.format(
           query=query,
@@ -272,7 +273,7 @@ Respond with ONLY valid JSON, no markdown:
 
 EVIDENCE_RULES = """- source_url: copy it exactly from one of the "--- From: <url> ---" lines above. Never a URL
   you remember or build yourself. Pages titled "snippets only" were never read: don't cite them.
-- evidence: copy 5-25 words EXACTLY as they appear on that page, including the name. Don't paraphrase.
+- evidence: copy 5-15 words EXACTLY as they appear on that page, including the name. Don't paraphrase.
   verify.py checks it against the page; a lead whose name isn't on its page is dropped.
 - title: the job title as written on the page. If the page states none, describe the role briefly
   (e.g. "Blog author, application security"); Reacher marks such titles as unconfirmed."""
@@ -284,16 +285,60 @@ SYNTH_MEMORY_RULES = """- Follow USER MEMORY: never include, recommend, or name 
 - Ignore RECENT QUERIES here; they are only for planning."""
 
 
+PAGE_CHARS = 3000        # text per page sent to the synthesizer
+MIN_PAGE_CHARS = 500     # a budget never cuts a page below this
+
+
+def page_char_limit(n_pages: int) -> int:
+  """Characters of each page's text the synthesizer sees.
+
+  SYNTH_TEXT_BUDGET caps the total across pages (0 or unset = no cap, each page gets PAGE_CHARS).
+  Groq's free plan allows 8K tokens a minute, and the synthesizer is the biggest call, so a
+  deployment on that plan shares a fixed budget among the pages instead of failing on big queries.
+  """
+  try:
+    total = int(os.getenv("SYNTH_TEXT_BUDGET", "0") or 0)
+  except ValueError:
+    total = 0
+  if total <= 0 or n_pages <= 0:
+    return PAGE_CHARS
+  return max(MIN_PAGE_CHARS, min(PAGE_CHARS, total // n_pages))
+
+
+def output_rules() -> str:
+  """Keeps the synthesizer's JSON short, appended to both synthesizer prompts.
+
+  Groq's free plan caps Qwen at 1,000 output tokens a minute, and a long lead list ran over it
+  (2 of 5 quick-set queries, 2026-12-17). SYNTH_MAX_LEADS (unset or 0 = no cap) limits the list;
+  the length rules apply always.
+  """
+  try:
+    max_leads = int(os.getenv("SYNTH_MAX_LEADS", "0") or 0)
+  except ValueError:
+    max_leads = 0
+  lines = [
+    "",
+    "OUTPUT LENGTH (keep the JSON short):",
+    "- relevance: one sentence, at most 15 words.",
+    "- evidence: 5-15 words, copied exactly.",
+    "- suggestions / summary: at most 2 sentences.",
+  ]
+  if max_leads > 0:
+    lines.append(f"- At most {max_leads} leads: the ones that best fit the query.")
+  return "\n".join(lines)
+
+
 async def synthesize_results(query, scraped_pages: list, resume_text="", prompt=None, memory=""):
   prompt = prompt or SYNTHESIZER_PROMPT
   scraped_text = ""
+  limit = page_char_limit(sum(1 for page in scraped_pages if page.success))
   for page in scraped_pages:
       if page.success:
           scraped_text += f"\n--- From: {page.url} ---\n"
           scraped_text += f"Title: {page.title}\n"
-          scraped_text += page.text[:3000] + "\n"
+          scraped_text += page.text[:limit] + "\n"
 
-  result = await claude_code_invoke(
+  result = await llm_invoke(
       system="You are a people-finding assistant. Respond with only valid JSON.",
       user=prompt.format(
           query=query,
@@ -302,7 +347,7 @@ async def synthesize_results(query, scraped_pages: list, resume_text="", prompt=
           memory=memory or "No memory yet",
           memory_rules=SYNTH_MEMORY_RULES if memory and memory != "No memory yet" else "",
           evidence_rules=EVIDENCE_RULES,
-      ),
+      ) + output_rules(),
       schema=SynthesisResponse,
   )
   return json.dumps(result.model_dump())

@@ -1,0 +1,333 @@
+{
+  "meta": {
+    "label": "groq-check",
+    "started_at": "2026-12-17T04:39:16.609448+00:00",
+    "finished_at": "2026-12-17T04:39:50.063310+00:00",
+    "git": "f043167+dirty",
+    "args": {
+      "quick": false,
+      "ids": "p01",
+      "group": null,
+      "repeat": 1,
+      "no_judge": true,
+      "profiles": "as-set",
+      "delay": 5.0,
+      "stop_after_blocked": 3,
+      "label": "groq-check",
+      "compare": null,
+      "rejudge": null
+    },
+    "stopped_early": null,
+    "queries_planned": 1
+  },
+  "summary": {
+    "overall": {
+      "queries": 1,
+      "errors": 0,
+      "zero_lead_queries": 0,
+      "leads_total": 4,
+      "leads_per_query": 4.0,
+      "grounded_rate": 1.0,
+      "grounded_exact_rate": 1.0,
+      "unverifiable_leads": 0,
+      "source_fetched_by_pipeline_rate": 1.0,
+      "duplicate_rate": 0.0,
+      "emails_given": 2,
+      "emails_on_page_rate": 0.0,
+      "verifiable_source_rate": 1.0,
+      "source_types": {
+        "code": 4
+      },
+      "request_match_mean": null,
+      "user_fit_mean": null,
+      "fabricated_leads": 0,
+      "useful_rate": null,
+      "useful_leads_per_query": 0.0,
+      "verified_useful_per_query": 0.0,
+      "order_quality_mean": null,
+      "fully_blocked_queries": 0,
+      "latency_mean_s": 31.7,
+      "latency_max_s": 31.7,
+      "pipeline_pages_fetched": 27,
+      "pipeline_pages_blocked_rate": 0.0,
+      "pipeline_pages_failed_rate": 0.037,
+      "gold_recall_mean": null
+    },
+    "by_group": {
+      "people": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 4,
+        "leads_per_query": 4.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 2,
+        "emails_on_page_rate": 0.0,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "code": 4
+        },
+        "request_match_mean": null,
+        "user_fit_mean": null,
+        "fabricated_leads": 0,
+        "useful_rate": null,
+        "useful_leads_per_query": 0.0,
+        "verified_useful_per_query": 0.0,
+        "order_quality_mean": null,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 31.7,
+        "latency_max_s": 31.7,
+        "pipeline_pages_fetched": 27,
+        "pipeline_pages_blocked_rate": 0.0,
+        "pipeline_pages_failed_rate": 0.037,
+        "gold_recall_mean": null
+      }
+    },
+    "by_variant": {
+      "with_profile": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 4,
+        "leads_per_query": 4.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 2,
+        "emails_on_page_rate": 0.0,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "code": 4
+        },
+        "request_match_mean": null,
+        "user_fit_mean": null,
+        "fabricated_leads": 0,
+        "useful_rate": null,
+        "useful_leads_per_query": 0.0,
+        "verified_useful_per_query": 0.0,
+        "order_quality_mean": null,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 31.7,
+        "latency_max_s": 31.7,
+        "pipeline_pages_fetched": 27,
+        "pipeline_pages_blocked_rate": 0.0,
+        "pipeline_pages_failed_rate": 0.037,
+        "gold_recall_mean": null
+      }
+    },
+    "personalization": null
+  },
+  "queries": [
+    {
+      "id": "p01",
+      "group": "people",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Find ML engineers at Nvidia",
+      "gold": [],
+      "error": null,
+      "summary_text": "Found several NVIDIA engineers directly involved in GPU‑accelerated machine learning (cuML, RAPIDS, Warp). These contacts share the user’s ML focus and NVIDIA interest, providing strong warm‑path opportunities. For deeper outreach, consider targeting the RAPIDS team or the Warp engineering group.",
+      "leads": [
+        {
+          "name": "Divye Gala",
+          "title": "Software Engineer, NVIDIA RAPIDS",
+          "company": "NVIDIA",
+          "email": null,
+          "source_url": "https://github.com/divyegala",
+          "relevance": "Works on RAPIDS, a suite of GPU‑accelerated ML tools; directly relevant to user’s Python/ML stack and desire to work on NVIDIA ML products.",
+          "domain": null,
+          "evidence": "Divye Gala | NVIDIA | https://github.com/divyegala",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/divyegala"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [
+            {
+              "label": "Software Engineer",
+              "kind": "role"
+            },
+            {
+              "label": "machine learning",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 3.5,
+          "kind": "person",
+          "image": "https://avatars.githubusercontent.com/u/14876585?v=4",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          }
+        },
+        {
+          "name": "Eric Shi",
+          "title": "Engineering Manager, NVIDIA Warp",
+          "company": "NVIDIA",
+          "email": null,
+          "source_url": "https://github.com/shi-eric",
+          "relevance": "Senior manager of NVIDIA Warp, overseeing GPU‑accelerated software; aligns with user’s interest in ML engineering and high‑performance computing on NVIDIA hardware.",
+          "domain": null,
+          "evidence": "Eric Shi | NVIDIA | https://github.com/shi-eric",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/shi-eric"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "title kind"
+          },
+          "match_tags": [],
+          "match_score": 3.0,
+          "kind": "person",
+          "image": "https://avatars.githubusercontent.com/u/97630937?v=4",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          }
+        },
+        {
+          "name": "Dante Gama Dessavre",
+          "title": "Software Engineer (contributor to NVIDIA cuML)",
+          "company": "NVIDIA",
+          "email": "dante.gamadessavre@gmail.com",
+          "source_url": "https://github.com/dantegd",
+          "relevance": "Contributor to cuML, NVIDIA’s GPU‑accelerated ML library; strong fit for user’s Python/PyTorch/ML engineer focus and interest in NVIDIA technologies.",
+          "domain": null,
+          "evidence": "Dante Gama Dessavre | NVIDIA | dante.gamadessavre@gmail.com | https://github.com/dantegd",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/dantegd"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [],
+          "match_score": 1.83,
+          "kind": "person",
+          "image": "https://avatars.githubusercontent.com/u/1116796?v=4",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": false
+          }
+        },
+        {
+          "name": "Corey J. Nolet",
+          "title": "Distinguished Engineer, NVIDIA (unstructured data processing)",
+          "company": "NVIDIA",
+          "email": "cjnolet@gmail.com",
+          "source_url": "https://github.com/cjnolet",
+          "relevance": "Leads unstructured data and database acceleration at NVIDIA; experience with large‑scale ML data pipelines matches user’s ML engineering background.",
+          "domain": null,
+          "evidence": "Corey J. Nolet | Nvidia @rapidsai @cuml @cuvs | cjnolet@gmail.com | https://github.com/cjnolet",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/cjnolet"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [],
+          "match_score": 1.17,
+          "kind": "person",
+          "x": "https://x.com/cjnolet",
+          "image": "https://avatars.githubusercontent.com/u/1242464?v=4",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": false
+          }
+        }
+      ],
+      "latency_s": 31.7,
+      "pages": {
+        "fetched": 27,
+        "ok": 26,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://developer.nvidia.com/blog/author/rthomson/",
+          "https://developer.nvidia.com/blog/author/ttian/",
+          "https://developer.nvidia.com/blog/author/wenhaod/",
+          "https://developer.nvidia.com/blog/author/ruchaa/",
+          "https://developer.nvidia.com/blog/author/itzadok/",
+          "https://developer.nvidia.com/blog/author/yesfandiari/",
+          "https://developer.nvidia.com/blog/author/sveer/",
+          "https://developer.nvidia.com/blog/author/apoorvas/",
+          "https://github.com/shi-eric",
+          "https://github.com/dantegd",
+          "https://github.com/cjnolet",
+          "https://github.com/teju85",
+          "https://github.com/mmacklin",
+          "https://github.com/christophercrouzet",
+          "https://github.com/divyegala",
+          "https://github.com/c0d1f1ed",
+          "https://openalex.org/A5004656368",
+          "https://openalex.org/A5004092533",
+          "https://openalex.org/A5045295915",
+          "https://openalex.org/A5051695509",
+          "https://openalex.org/A5020233406",
+          "https://openalex.org/A5012323217",
+          "https://openalex.org/A5031617537",
+          "https://openalex.org/A5006048318",
+          "https://openalex.org/A5071655569",
+          "https://openalex.org/A5103230483",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 4,
+        "duplicates": 0,
+        "checkable_leads": 4,
+        "grounded_exact": 4,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 4,
+        "emails_given": 2,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [
+          "code",
+          "code",
+          "code",
+          "code"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    }
+  ]
+}

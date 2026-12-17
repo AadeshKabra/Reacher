@@ -35,6 +35,7 @@ except ImportError:          # optional: falls back to BeautifulSoup text
 from sources.base import Found, PersonRecord, Task, TaskResult
 from sources.client import PER_HOST, Resp, Site, new_client
 from sources.images import page_images
+from sources.social import social_links
 
 
 BUDGET_S = 25.0              # whole task, including domain lookup
@@ -659,7 +660,7 @@ async def _run(site: Site, task: Task, result: TaskResult) -> None:
                 text = f"{md}\n\n{text}"[:MAX_TEXT]
         imgs = page_images(html, r.url)
         result.found.append(Found(url=r.url, source="crawl", title=title, text=text,
-                                  logo=imgs.logo, photo=imgs.photo))
+                                  logo=imgs.logo, photo=imgs.photo, social=social_links(html, r.url)))
         for person in people:
             result.found.append(Found(url=r.url, source="crawl", title=title, person=person))
 

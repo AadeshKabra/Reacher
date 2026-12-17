@@ -157,8 +157,8 @@ def _fake_llm(tasks, calls):
 
 def test_llm_follow_up_only_when_fallbacks_are_empty():
     calls = []
-    original = followup.claude_code_invoke
-    followup.claude_code_invoke = _fake_llm([
+    original = followup.llm_invoke
+    followup.llm_invoke = _fake_llm([
         {"kind": "company_site", "target": "x.com"},                       # repeat of round 1: dropped
         {"kind": "company_site", "target": "blog.x.com", "hints": ["ml"]},  # same company as x.com: dropped
         {"kind": "github_org", "target": "x-labs"},
@@ -175,7 +175,7 @@ def test_llm_follow_up_only_when_fallbacks_are_empty():
         tasks, how = asyncio.run(plan_followup("q", "PERSON", [_failed("github_org", "X", "OrgNotFound")]))
         assert how == "fallbacks" and calls == []
     finally:
-        followup.claude_code_invoke = original
+        followup.llm_invoke = original
 
 
 # --- gather_results (the loop in pipeline.py) ----------------------------------

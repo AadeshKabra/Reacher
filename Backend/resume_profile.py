@@ -6,7 +6,7 @@ import json
 
 from pydantic import BaseModel, Field
 
-from llm_provider import claude_code_invoke
+from llm_provider import llm_invoke
 
 RESUME_PROFILE_SYSTEM = (
     "You extract structured career profiles from resumes. "
@@ -87,7 +87,7 @@ async def extract_resume_profile(resume_text: str) -> ResumeProfile:
 
     # Cap input size so extraction stays focused and within CLI timeouts.
     truncated = text[:12000]
-    result = await claude_code_invoke(
+    result = await llm_invoke(
         system=RESUME_PROFILE_SYSTEM,
         user=RESUME_PROFILE_PROMPT.format(resume_text=truncated),
         schema=ResumeProfile,

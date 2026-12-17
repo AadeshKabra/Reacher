@@ -1,0 +1,928 @@
+{
+  "meta": {
+    "label": "quick-groq-qwen-short8",
+    "started_at": "2026-12-17T05:13:48.812879+00:00",
+    "finished_at": "2026-12-17T05:19:30.472616+00:00",
+    "git": "f043167+dirty",
+    "args": {
+      "quick": true,
+      "ids": null,
+      "group": null,
+      "repeat": 1,
+      "no_judge": false,
+      "profiles": "as-set",
+      "delay": 60.0,
+      "stop_after_blocked": 3,
+      "label": "quick-groq-qwen-short8",
+      "compare": null,
+      "rejudge": null
+    },
+    "stopped_early": null,
+    "queries_planned": 5
+  },
+  "summary": {
+    "overall": {
+      "queries": 5,
+      "errors": 2,
+      "zero_lead_queries": 0,
+      "leads_total": 10,
+      "leads_per_query": 2.0,
+      "grounded_rate": 1.0,
+      "grounded_exact_rate": 1.0,
+      "unverifiable_leads": 7,
+      "source_fetched_by_pipeline_rate": 0.4,
+      "duplicate_rate": 0.0,
+      "emails_given": 1,
+      "emails_on_page_rate": 0.0,
+      "verifiable_source_rate": 1.0,
+      "source_types": {
+        "other": 8,
+        "code": 2
+      },
+      "request_match_mean": 1.1,
+      "user_fit_mean": 1.6,
+      "fabricated_leads": 0,
+      "useful_rate": 0.7,
+      "useful_leads_per_query": 1.4,
+      "verified_useful_per_query": 0.2,
+      "order_quality_mean": 0.997,
+      "fully_blocked_queries": 0,
+      "latency_mean_s": 21.2,
+      "latency_max_s": 29.2,
+      "pipeline_pages_fetched": 73,
+      "pipeline_pages_blocked_rate": 0.274,
+      "pipeline_pages_failed_rate": 0.014,
+      "gold_recall_mean": null
+    },
+    "by_group": {
+      "alumni": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 7,
+        "leads_per_query": 7.0,
+        "grounded_rate": null,
+        "grounded_exact_rate": null,
+        "unverifiable_leads": 7,
+        "source_fetched_by_pipeline_rate": 0.143,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 7
+        },
+        "request_match_mean": 1.0,
+        "user_fit_mean": 1.857,
+        "fabricated_leads": 0,
+        "useful_rate": 0.857,
+        "useful_leads_per_query": 6.0,
+        "verified_useful_per_query": 0.0,
+        "order_quality_mean": 0.991,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 18.6,
+        "latency_max_s": 18.6,
+        "pipeline_pages_fetched": 34,
+        "pipeline_pages_blocked_rate": 0.059,
+        "pipeline_pages_failed_rate": 0.0,
+        "gold_recall_mean": null
+      },
+      "companies": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 0,
+        "leads_total": 1,
+        "leads_per_query": 1.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 1
+        },
+        "request_match_mean": 1.0,
+        "user_fit_mean": 1.0,
+        "fabricated_leads": 0,
+        "useful_rate": 0.0,
+        "useful_leads_per_query": 0.0,
+        "verified_useful_per_query": 0.0,
+        "order_quality_mean": 1.0,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 15.9,
+        "latency_max_s": 15.9,
+        "pipeline_pages_fetched": 17,
+        "pipeline_pages_blocked_rate": 0.882,
+        "pipeline_pages_failed_rate": 0.059,
+        "gold_recall_mean": null
+      },
+      "people": {
+        "queries": 3,
+        "errors": 2,
+        "zero_lead_queries": 0,
+        "leads_total": 2,
+        "leads_per_query": 0.67,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 1,
+        "emails_on_page_rate": 0.0,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "code": 2
+        },
+        "request_match_mean": 1.5,
+        "user_fit_mean": 1.0,
+        "fabricated_leads": 0,
+        "useful_rate": 0.5,
+        "useful_leads_per_query": 0.33,
+        "verified_useful_per_query": 0.33,
+        "order_quality_mean": 1.0,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 29.2,
+        "latency_max_s": 29.2,
+        "pipeline_pages_fetched": 22,
+        "pipeline_pages_blocked_rate": 0.136,
+        "pipeline_pages_failed_rate": 0.0,
+        "gold_recall_mean": null
+      }
+    },
+    "by_variant": {
+      "with_profile": {
+        "queries": 5,
+        "errors": 2,
+        "zero_lead_queries": 0,
+        "leads_total": 10,
+        "leads_per_query": 2.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 7,
+        "source_fetched_by_pipeline_rate": 0.4,
+        "duplicate_rate": 0.0,
+        "emails_given": 1,
+        "emails_on_page_rate": 0.0,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "other": 8,
+          "code": 2
+        },
+        "request_match_mean": 1.1,
+        "user_fit_mean": 1.6,
+        "fabricated_leads": 0,
+        "useful_rate": 0.7,
+        "useful_leads_per_query": 1.4,
+        "verified_useful_per_query": 0.2,
+        "order_quality_mean": 0.997,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 21.2,
+        "latency_max_s": 29.2,
+        "pipeline_pages_fetched": 73,
+        "pipeline_pages_blocked_rate": 0.274,
+        "pipeline_pages_failed_rate": 0.014,
+        "gold_recall_mean": null
+      }
+    },
+    "personalization": null
+  },
+  "queries": [
+    {
+      "id": "p01",
+      "group": "people",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Find ML engineers at Nvidia",
+      "gold": [],
+      "error": "LLMUnavailableError: Groq rate limit reached: Request too large for model `qwen/qwen3.8-27b` in organization `org_01kg587yy8ee1bxbe00d8pepy0` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1490. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output",
+      "summary_text": "",
+      "leads": [],
+      "latency_s": 0.5,
+      "pages": {
+        "fetched": 0,
+        "ok": 0,
+        "blocked": 0,
+        "failed": 0,
+        "needed_js": 0,
+        "urls": []
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "p04",
+      "group": "people",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Researchers working on LLM inference at Hugging Face",
+      "gold": [],
+      "error": "LLMUnavailableError: Groq rate limit reached: Request too large for model `qwen/qwen3.8-27b` in organization `org_01kg587yy8ee1bxbe00d8pepy0` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1029. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output",
+      "summary_text": "",
+      "leads": [],
+      "latency_s": 1.0,
+      "pages": {
+        "fetched": 0,
+        "ok": 0,
+        "blocked": 0,
+        "failed": 0,
+        "needed_js": 0,
+        "urls": []
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "p09",
+      "group": "people",
+      "mode": "people",
+      "profile": "security_engineer_dc",
+      "variant": "with_profile",
+      "query": "Security engineers at Cloudflare who write on the Cloudflare blog",
+      "gold": [],
+      "error": null,
+      "summary_text": "Two leads found with one having a direct email. No specific individuals found on the blog pages themselves.",
+      "leads": [
+        {
+          "name": "Hrushikesh Deshpande",
+          "title": "Application Security Engineer",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://github.com/hrushikeshdeshpande",
+          "relevance": "Shares application security interest and location (NJ) close to user's target region.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://github.com/hrushikeshdeshpande"
+          ],
+          "role_check": {
+            "status": "match",
+            "via": "title"
+          },
+          "match_tags": [
+            {
+              "label": "Security Engineer",
+              "kind": "role"
+            }
+          ],
+          "match_score": 4.5,
+          "kind": "person",
+          "image": "https://avatars.githubusercontent.com/u/161167942?v=4",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Application Security Engineer at Cloudflare is a security engineer role at the right company, but nothing confirms they write on the Cloudflare blog (GitHub source only). User overlap is the same broad cybersecurity field and Security Engineer target role, with no shared school or employer.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Yevgen Safronov",
+          "title": "Contributor",
+          "company": "Cloudflare",
+          "email": "sejoker@gmail.com",
+          "source_url": "https://github.com/sejoker",
+          "relevance": "Direct contact info provided; contributes to Cloudflare security tools.",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://github.com/sejoker"
+          ],
+          "role_check": {
+            "status": "likely",
+            "via": "source"
+          },
+          "match_tags": [],
+          "match_score": 0.0,
+          "kind": "person",
+          "image": "https://avatars.githubusercontent.com/u/125466?v=4",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": false
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Listed as 'Contributor' at Cloudflare with no security role or blog authorship confirmed, so the match is vague. Some overlap with the user's cloud and security field is possible but not established.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 29.2,
+      "pages": {
+        "fetched": 22,
+        "ok": 19,
+        "blocked": 3,
+        "failed": 0,
+        "needed_js": 0,
+        "urls": [
+          "https://blog.cloudflare.com/app-gamasec-web-application-security-and-vuln",
+          "https://blog.cloudflare.com/research-directions-in-password-security",
+          "https://blog.cloudflare.com/application-security",
+          "https://blog.cloudflare.com/application-security-2023",
+          "https://blog.cloudflare.com/application-security-report-q2-2023",
+          "https://blog.cloudflare.com/how-cloudflare-cloud-email-security-protects-against-the-evolving-threat-of-qr-phishing",
+          "https://blog.cloudflare.com/application-security-report-2024-update",
+          "https://blog.cloudflare.com/take-control-of-public-ai-application-security-with-cloudflare-firewall-for-ai",
+          "https://www.cloudflare.com/developer-platform/contact/ai-team/",
+          "https://www.cloudflare.com/developer-platform/contact/devplat-team/",
+          "https://www.cloudflare.com/developer-platform/contact/media-team/",
+          "https://www.cloudflare.com/developer-platform/contact/storage-team/",
+          "https://www.cloudflare.com/cloudforce-one/research/inside-lameduck-analyzing-anonymous-sudans-threat-operations/",
+          "https://www.cloudflare.com/integrations/tanium-cloudflare-teams/",
+          "https://www.cloudflare.com/about/",
+          "https://blog.cloudflare.com/",
+          "https://github.com/sejoker",
+          "https://github.com/hrushikeshdeshpande",
+          "https://github.com/rudycelekli",
+          "https://github.com/Adarsh-mk7",
+          "https://github.com/RealBhupesh",
+          "https://github.com/CooperSheroy"
+        ]
+      },
+      "metrics": {
+        "leads": 2,
+        "duplicates": 0,
+        "checkable_leads": 2,
+        "grounded_exact": 2,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 2,
+        "emails_given": 1,
+        "emails_on_page": 0,
+        "judged_leads": 2,
+        "request_match_scores": [
+          2,
+          1
+        ],
+        "user_fit_scores": [
+          1,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 1,
+        "verified_useful_leads": 1,
+        "ndcg": 1.0,
+        "source_types": [
+          "code",
+          "code"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "c01",
+      "group": "companies",
+      "mode": "companies",
+      "profile": "security_engineer_dc",
+      "variant": "with_profile",
+      "query": "Cybersecurity startups hiring in DC",
+      "gold": [],
+      "error": null,
+      "summary_text": "Found Okta, which offers security and backend roles in D.C., though it is a scaled company rather than an early-stage startup.",
+      "leads": [
+        {
+          "name": "Okta",
+          "title": "Identity and access management provider offering security and backend engineering roles.",
+          "company": "Washington D.C., San Francisco CA",
+          "email": null,
+          "source_url": "https://job-boards.greenhouse.io/okta",
+          "relevance": "Okta is a cybersecurity-focused company with open roles in D.C. and backend/security engineering.",
+          "domain": "okta.com",
+          "evidence": "",
+          "verified": true,
+          "sources": [
+            "https://job-boards.greenhouse.io/okta"
+          ],
+          "match_tags": [],
+          "match_score": 2.0,
+          "kind": "company",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Okta is a real company with security/backend roles and a DC location, but it is a large, established public company rather than a startup, so it only partly matches the request. Its identity/security focus overlaps with the user's cybersecurity background and target roles, but there is no specific warm path (no shared school or past employer found).",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 15.9,
+      "pages": {
+        "fetched": 17,
+        "ok": 1,
+        "blocked": 15,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://job-boards.greenhouse.io/okta",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8267556",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8439442",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8431497",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8312605",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8325962",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8156825",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8087739",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8088417",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=6671260",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8484344",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8469066",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8469071",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8358102",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8358096",
+          "https://www.okta.com/company/careers/job-listing/?gh_jid=8311018",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 1,
+        "duplicates": 0,
+        "checkable_leads": 1,
+        "grounded_exact": 1,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 1,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 1,
+        "request_match_scores": [
+          1
+        ],
+        "user_fit_scores": [
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": 1.0,
+        "source_types": [
+          "other"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "a01",
+      "group": "alumni",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "SWE engineers from UMD College Park at Meta",
+      "gold": [],
+      "error": null,
+      "summary_text": "Found 7 Meta researchers with previous UMD ties suitable for networking.",
+      "leads": [
+        {
+          "name": "Debjyoti Paul",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://orcid.org/0000-0001-8057-399X",
+          "relevance": "UMD alum with prior Amazon experience",
+          "domain": null,
+          "evidence": "Debjyoti Paul is a researcher in OpenAlex",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://orcid.org/0000-0001-8057-399X",
+            "https://openalex.org/A5075310174"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 6.0,
+          "kind": "person",
+          "orcid": "https://orcid.org/0000-0001-8057-399X",
+          "evidence_url": "https://openalex.org/A5075310174",
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": false,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 2,
+            "reason": "Real person, Meta researcher with UMD tie; researcher not SWE, so adjacent at best. Shared UMD school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Amit Kumar",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://orcid.org/0000-0002-7494-1386",
+          "relevance": "Recent UMD alumnus now working at Meta",
+          "domain": null,
+          "evidence": "Amit Kumar is a researcher in OpenAlex",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://orcid.org/0000-0002-7494-1386",
+            "https://openalex.org/A5100727519"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 5.67,
+          "kind": "person",
+          "orcid": "https://orcid.org/0000-0002-7494-1386",
+          "evidence_url": "https://openalex.org/A5100727519",
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": false,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 2,
+            "reason": "Meta researcher with UMD tie; not explicitly a software engineer. Shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Mohammad Rastegari",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://orcid.org/0000-0001-9606-3687",
+          "relevance": "UMD alumnus currently publishing with Meta",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://orcid.org/0000-0001-9606-3687",
+            "https://openalex.org/A5056246621"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            },
+            {
+              "label": "retrieval",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 5.17,
+          "kind": "person",
+          "orcid": "https://orcid.org/0000-0001-9606-3687",
+          "evidence_url": "https://openalex.org/A5056246621",
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": false,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 2,
+            "reason": "Meta researcher (ML efficiency) with UMD tie and retrieval topic; research role rather than SWE. Strong overlap with ML focus.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Neil T. Spring",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://orcid.org/0009-0005-1606-6746",
+          "relevance": "Long-time UMD connection before Meta",
+          "domain": null,
+          "evidence": "Neil T. Spring is a researcher in",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://orcid.org/0009-0005-1606-6746",
+            "https://openalex.org/A5110270006"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 5.0,
+          "kind": "person",
+          "orcid": "https://orcid.org/0009-0005-1606-6746",
+          "evidence_url": "https://openalex.org/A5110270006",
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": false,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 2,
+            "reason": "Meta researcher with UMD tie (networking); not SWE role. Shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Arka Majumdar",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://orcid.org/0000-0003-0917-590X",
+          "relevance": "Fresh 2024 UMD alumnus",
+          "domain": null,
+          "evidence": "",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://orcid.org/0000-0003-0917-590X",
+            "https://openalex.org/A5007851197"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.83,
+          "kind": "person",
+          "orcid": "https://orcid.org/0000-0003-0917-590X",
+          "evidence_url": "https://openalex.org/A5007851197",
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": false,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Meta researcher (photonics/optics) with UMD mention; not SWE and field is distant from user's, though UMD tie is shared.",
+            "useful": false
+          }
+        },
+        {
+          "name": "Kiran K. Somasundaram",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://orcid.org/0000-0001-8554-9083",
+          "relevance": "UMD graduate now at Meta",
+          "domain": null,
+          "evidence": "Kiran K. Somasundaram is a researcher in",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://orcid.org/0000-0001-8554-9083",
+            "https://openalex.org/A5104004877"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.33,
+          "kind": "person",
+          "orcid": "https://orcid.org/0000-0001-8554-9083",
+          "evidence_url": "https://openalex.org/A5104004877",
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": false,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 2,
+            "reason": "Meta researcher with UMD tie; research role not SWE. Shared school.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Ernie Chang",
+          "title": "Researcher",
+          "company": "Meta",
+          "email": null,
+          "source_url": "https://openalex.org/A5021305048",
+          "relevance": "Former UMD student now at Meta",
+          "domain": null,
+          "evidence": "Ernie Chang is a researcher in OpenAlex",
+          "title_confirmed": true,
+          "verified": true,
+          "sources": [
+            "https://openalex.org/A5021305048"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "UMD",
+              "kind": "school"
+            }
+          ],
+          "match_score": 4.0,
+          "kind": "person",
+          "grounding": {
+            "page_status": "blocked",
+            "source_fetched_by_pipeline": true,
+            "name_match": "unknown",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 2,
+            "reason": "Meta researcher (NLP/LLM) with UMD tie; not explicitly SWE. Strong overlap with LLM focus and shared school.",
+            "useful": true
+          }
+        }
+      ],
+      "latency_s": 18.6,
+      "pages": {
+        "fetched": 34,
+        "ok": 32,
+        "blocked": 2,
+        "failed": 0,
+        "needed_js": 0,
+        "urls": [
+          "https://openalex.org/A5021305048",
+          "https://openalex.org/A5034989458",
+          "https://openalex.org/A5086838214",
+          "https://openalex.org/A5110270006",
+          "https://openalex.org/A5056246621",
+          "https://openalex.org/A5000749837",
+          "https://openalex.org/A5104004877",
+          "https://openalex.org/A5100727519",
+          "https://openalex.org/A5075310174",
+          "https://openalex.org/A5007851197",
+          "https://github.com/mdouze",
+          "https://github.com/algoriddle",
+          "https://github.com/wickedfoo",
+          "https://github.com/limqiying",
+          "https://github.com/beauby",
+          "https://github.com/r-barnes",
+          "https://github.com/scsiguy",
+          "https://github.com/alexanderguzhva",
+          "https://github.com/zou3519",
+          "https://github.com/ezyang",
+          "https://github.com/malfet",
+          "https://github.com/cyyever",
+          "https://github.com/soumith",
+          "https://github.com/jerryzh168",
+          "https://github.com/jansel",
+          "https://github.com/anijain2305",
+          "https://engineering.fb.com/author/douwe-kiela/",
+          "https://engineering.fb.com/author/jason-weston/",
+          "https://engineering.fb.com/author/myle-ott/",
+          "https://engineering.fb.com/author/marcaurelio-ranzato/",
+          "https://engineering.fb.com/author/guillaume-lample/",
+          "https://engineering.fb.com/author/lu-zheng/",
+          "https://engineering.fb.com/author/rui-li/",
+          "https://engineering.fb.com/author/david-kim/"
+        ]
+      },
+      "metrics": {
+        "leads": 7,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 1,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 7,
+        "request_match_scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "user_fit_scores": [
+          2,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "fabricated": 0,
+        "useful_leads": 6,
+        "verified_useful_leads": 0,
+        "ndcg": 0.991,
+        "source_types": [
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other",
+          "other"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    }
+  ]
+}

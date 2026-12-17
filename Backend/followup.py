@@ -31,7 +31,7 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel
 
-from llm_provider import claude_code_invoke
+from llm_provider import llm_invoke
 from planner import drop_job_boards
 from sources import Task, TaskResult, parse_tasks
 
@@ -248,7 +248,7 @@ Respond with ONLY valid JSON, no markdown:
 async def llm_followup(query: str, mode: str, results: list[TaskResult], memory: str = "",
                        reason: str = REASON_THIN) -> list[Task]:
     """One LLM call. Raises whatever the LLM raises; the pipeline decides what to do."""
-    reply = await claude_code_invoke(
+    reply = await llm_invoke(
         system="You are a research follow-up planner. Respond with only valid JSON.",
         user=FOLLOWUP_PROMPT.format(
             what="companies" if mode == "COMPANY" else "people",

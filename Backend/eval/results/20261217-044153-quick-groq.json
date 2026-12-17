@@ -1,0 +1,641 @@
+{
+  "meta": {
+    "label": "quick-groq",
+    "started_at": "2026-12-17T04:41:53.141358+00:00",
+    "finished_at": "2026-12-17T04:45:16.960791+00:00",
+    "git": "f043167+dirty",
+    "args": {
+      "quick": true,
+      "ids": null,
+      "group": null,
+      "repeat": 1,
+      "no_judge": false,
+      "profiles": "as-set",
+      "delay": 20.0,
+      "stop_after_blocked": 3,
+      "label": "quick-groq",
+      "compare": null,
+      "rejudge": null
+    },
+    "stopped_early": null,
+    "queries_planned": 5
+  },
+  "summary": {
+    "overall": {
+      "queries": 5,
+      "errors": 2,
+      "zero_lead_queries": 2,
+      "leads_total": 3,
+      "leads_per_query": 0.6,
+      "grounded_rate": 1.0,
+      "grounded_exact_rate": 1.0,
+      "unverifiable_leads": 0,
+      "source_fetched_by_pipeline_rate": 1.0,
+      "duplicate_rate": 0.0,
+      "emails_given": 0,
+      "emails_on_page_rate": null,
+      "verifiable_source_rate": 1.0,
+      "source_types": {
+        "blog": 3
+      },
+      "request_match_mean": 1.667,
+      "user_fit_mean": 1.0,
+      "fabricated_leads": 0,
+      "useful_rate": 0.667,
+      "useful_leads_per_query": 0.4,
+      "verified_useful_per_query": 0.4,
+      "order_quality_mean": 1.0,
+      "fully_blocked_queries": 1,
+      "latency_mean_s": 25.0,
+      "latency_max_s": 33.6,
+      "pipeline_pages_fetched": 90,
+      "pipeline_pages_blocked_rate": 0.022,
+      "pipeline_pages_failed_rate": 0.056,
+      "gold_recall_mean": null
+    },
+    "by_group": {
+      "alumni": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 1,
+        "leads_total": 0,
+        "leads_per_query": 0.0,
+        "grounded_rate": null,
+        "grounded_exact_rate": null,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": null,
+        "duplicate_rate": null,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": null,
+        "source_types": {},
+        "request_match_mean": null,
+        "user_fit_mean": null,
+        "fabricated_leads": 0,
+        "useful_rate": null,
+        "useful_leads_per_query": 0.0,
+        "verified_useful_per_query": 0.0,
+        "order_quality_mean": null,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 33.6,
+        "latency_max_s": 33.6,
+        "pipeline_pages_fetched": 38,
+        "pipeline_pages_blocked_rate": 0.0,
+        "pipeline_pages_failed_rate": 0.026,
+        "gold_recall_mean": null
+      },
+      "companies": {
+        "queries": 1,
+        "errors": 0,
+        "zero_lead_queries": 1,
+        "leads_total": 0,
+        "leads_per_query": 0.0,
+        "grounded_rate": null,
+        "grounded_exact_rate": null,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": null,
+        "duplicate_rate": null,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": null,
+        "source_types": {},
+        "request_match_mean": null,
+        "user_fit_mean": null,
+        "fabricated_leads": 0,
+        "useful_rate": null,
+        "useful_leads_per_query": 0.0,
+        "verified_useful_per_query": 0.0,
+        "order_quality_mean": null,
+        "fully_blocked_queries": 1,
+        "latency_mean_s": 22.7,
+        "latency_max_s": 22.7,
+        "pipeline_pages_fetched": 1,
+        "pipeline_pages_blocked_rate": 0.0,
+        "pipeline_pages_failed_rate": 1.0,
+        "gold_recall_mean": null
+      },
+      "people": {
+        "queries": 3,
+        "errors": 2,
+        "zero_lead_queries": 0,
+        "leads_total": 3,
+        "leads_per_query": 1.0,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "blog": 3
+        },
+        "request_match_mean": 1.667,
+        "user_fit_mean": 1.0,
+        "fabricated_leads": 0,
+        "useful_rate": 0.667,
+        "useful_leads_per_query": 0.67,
+        "verified_useful_per_query": 0.67,
+        "order_quality_mean": 1.0,
+        "fully_blocked_queries": 0,
+        "latency_mean_s": 18.7,
+        "latency_max_s": 18.7,
+        "pipeline_pages_fetched": 51,
+        "pipeline_pages_blocked_rate": 0.039,
+        "pipeline_pages_failed_rate": 0.059,
+        "gold_recall_mean": null
+      }
+    },
+    "by_variant": {
+      "with_profile": {
+        "queries": 5,
+        "errors": 2,
+        "zero_lead_queries": 2,
+        "leads_total": 3,
+        "leads_per_query": 0.6,
+        "grounded_rate": 1.0,
+        "grounded_exact_rate": 1.0,
+        "unverifiable_leads": 0,
+        "source_fetched_by_pipeline_rate": 1.0,
+        "duplicate_rate": 0.0,
+        "emails_given": 0,
+        "emails_on_page_rate": null,
+        "verifiable_source_rate": 1.0,
+        "source_types": {
+          "blog": 3
+        },
+        "request_match_mean": 1.667,
+        "user_fit_mean": 1.0,
+        "fabricated_leads": 0,
+        "useful_rate": 0.667,
+        "useful_leads_per_query": 0.4,
+        "verified_useful_per_query": 0.4,
+        "order_quality_mean": 1.0,
+        "fully_blocked_queries": 1,
+        "latency_mean_s": 25.0,
+        "latency_max_s": 33.6,
+        "pipeline_pages_fetched": 90,
+        "pipeline_pages_blocked_rate": 0.022,
+        "pipeline_pages_failed_rate": 0.056,
+        "gold_recall_mean": null
+      }
+    },
+    "personalization": null
+  },
+  "queries": [
+    {
+      "id": "p01",
+      "group": "people",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Find ML engineers at Nvidia",
+      "gold": [],
+      "error": "LLMUnavailableError: Prompt too large for this Groq plan: Request too large for model `openai/gpt-oss-120b` in organization `org_01kg587yy8ee1bxbe00d8pepy0` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8653, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/s",
+      "summary_text": "",
+      "leads": [],
+      "latency_s": 24.7,
+      "pages": {
+        "fetched": 17,
+        "ok": 16,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://www.nvidia.com/en-gb/research/people/people-a-d/",
+          "https://www.nvidia.com/en-gb/research/people/people-e-g/",
+          "https://www.nvidia.com/en-gb/research/people/people-h-k/",
+          "https://www.nvidia.com/en-gb/research/people/people-l-n/",
+          "https://www.nvidia.com/en-gb/research/people/people-o-s/",
+          "https://www.nvidia.com/en-gb/research/people/people-t-z/",
+          "https://www.nvidia.com/en-us/lp/cxo-thought-leadership/",
+          "https://www.nvidia.com/en-us/research/",
+          "https://github.com/shi-eric",
+          "https://github.com/dantegd",
+          "https://github.com/cjnolet",
+          "https://github.com/teju85",
+          "https://github.com/mmacklin",
+          "https://github.com/christophercrouzet",
+          "https://github.com/divyegala",
+          "https://github.com/c0d1f1ed",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "p04",
+      "group": "people",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "Researchers working on LLM inference at Hugging Face",
+      "gold": [],
+      "error": "LLMUnavailableError: Prompt too large for this Groq plan: Request too large for model `openai/gpt-oss-120b` in organization `org_01kg587yy8ee1bxbe00d8pepy0` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10579, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/",
+      "summary_text": "",
+      "leads": [],
+      "latency_s": 14.7,
+      "pages": {
+        "fetched": 19,
+        "ok": 18,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://openalex.org/A5091714241",
+          "https://openalex.org/A5008355834",
+          "https://openalex.org/A5043910691",
+          "https://openalex.org/A5072906919",
+          "https://openalex.org/A5000126238",
+          "https://openalex.org/A5098954171",
+          "https://openalex.org/A5124840613",
+          "https://openalex.org/A5036227934",
+          "https://openalex.org/A5040910395",
+          "https://openalex.org/A5043091430",
+          "https://huggingface.co/blog/llm-inference-on-edge",
+          "https://huggingface.co/blog/inference-endpoints-llm",
+          "https://huggingface.co/blog/ibm-research/rad-tfm",
+          "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb",
+          "https://huggingface.co/blog/ibm-granite/llmon-an-llm-native-markup-language-now-in-granite",
+          "https://huggingface.co/blog/ibm-research/palette-deck-building",
+          "https://huggingface.co/blog/ibm-research/altk-evolve-consistency",
+          "https://huggingface.co/blog/ibm-research/altk-evolve-hmm",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "p09",
+      "group": "people",
+      "mode": "people",
+      "profile": "security_engineer_dc",
+      "variant": "with_profile",
+      "query": "Security engineers at Cloudflare who write on the Cloudflare blog",
+      "gold": [],
+      "error": null,
+      "summary_text": "The scraped data contains several Cloudflare blog authors who publish security‑oriented articles. These authors (Eric Falcão, André Cruz, Brendan Irvine‑Broque) are good warm leads for a backend/security engineer seeking a role at an early‑stage cybersecurity startup.",
+      "leads": [
+        {
+          "name": "Eric Falcão",
+          "title": "Cloudflare blog author (writes security-focused posts)",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/eric-falcao/",
+          "relevance": "Security engineer background aligns with user’s security focus; author of security-related Cloudflare blog posts such as OIDC token protection.",
+          "domain": null,
+          "evidence": "Eric Falcão - Cloudflare Blog",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/eric-falcao/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "AWS",
+              "kind": "skill"
+            },
+            {
+              "label": "zero trust",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 4.5,
+          "kind": "person",
+          "image": "https://blog.cloudflare.com/_emdash/api/media/file/01KXJHDG7CJT3B3133XAY31N4V.png",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Real Cloudflare blog author; title says writes security-focused posts, but the role (security engineer) isn't confirmed. Topic overlap with zero trust and cloud security gives some fit.",
+            "useful": true
+          }
+        },
+        {
+          "name": "André Cruz",
+          "title": "Cloudflare blog author (writes on security and networking topics)",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/andre-cruz/",
+          "relevance": "Frequent author of security‑related Cloudflare blog articles (e.g., DMARC Management, Email Routing security), matching user’s interest in security roles at a cybersecurity startup.",
+          "domain": null,
+          "evidence": "André Cruz - Cloudflare Blog",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/andre-cruz/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "AWS",
+              "kind": "skill"
+            },
+            {
+              "label": "zero trust",
+              "kind": "topic"
+            }
+          ],
+          "match_score": 3.5,
+          "kind": "person",
+          "x": "https://x.com/edevil",
+          "image": "https://blog.cloudflare.com/_emdash/api/media/file/01KXJHDG7CJT3B3133XAY31N4V.png",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 2,
+            "user_fit": 1,
+            "reason": "Real Cloudflare blog author writing on security and networking; engineer role not confirmed. Zero trust and cloud overlap with the user's profile.",
+            "useful": true
+          }
+        },
+        {
+          "name": "Brendan Irvine-Broque",
+          "title": "Cloudflare blog author (writes security‑focused content)",
+          "company": "Cloudflare",
+          "email": null,
+          "source_url": "https://blog.cloudflare.com/author/brendan-irvine-broque/",
+          "relevance": "Authored security‑centric posts like \"You can't leak an OIDC token your Worker never sees\", indicating security expertise relevant to the user’s background.",
+          "domain": null,
+          "evidence": "Brendan Irvine-Broque - Cloudflare Blog",
+          "title_confirmed": false,
+          "verified": true,
+          "sources": [
+            "https://blog.cloudflare.com/author/brendan-irvine-broque/"
+          ],
+          "role_check": {
+            "status": "unknown",
+            "via": ""
+          },
+          "match_tags": [
+            {
+              "label": "Python",
+              "kind": "skill"
+            },
+            {
+              "label": "AWS",
+              "kind": "skill"
+            }
+          ],
+          "match_score": 2.5,
+          "kind": "person",
+          "x": "https://x.com/irvinebroque",
+          "image": "https://blog.cloudflare.com/_emdash/api/media/file/01KXJHDG7CJT3B3133XAY31N4V.png",
+          "image_kind": "photo",
+          "grounding": {
+            "page_status": "ok",
+            "source_fetched_by_pipeline": true,
+            "name_match": "exact",
+            "email_on_page": null
+          },
+          "judge": {
+            "fabricated": false,
+            "request_match": 1,
+            "user_fit": 1,
+            "reason": "Real Cloudflare blog author, but Brendan Irvine-Broque is known for product/developer-platform work rather than as a security engineer; the role match is weak. Python and AWS overlap loosely.",
+            "useful": false
+          }
+        }
+      ],
+      "latency_s": 18.7,
+      "pages": {
+        "fetched": 15,
+        "ok": 12,
+        "blocked": 2,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://blog.cloudflare.com/when-people-pause",
+          "https://blog.cloudflare.com/author/lai-yi-ohlsen/",
+          "https://blog.cloudflare.com/author/eric-falcao/",
+          "https://blog.cloudflare.com/author/andre-cruz/",
+          "https://blog.cloudflare.com/author/brendan-irvine-broque/",
+          "https://blog.cloudflare.com/author/anant-jain/",
+          "https://blog.cloudflare.com/author/oscar-chen/",
+          "https://blog.cloudflare.com/author/halsey-bertenthal/",
+          "https://github.com/sejoker",
+          "https://github.com/hrushikeshdeshpande",
+          "https://github.com/rudycelekli",
+          "https://github.com/Adarsh-mk7",
+          "https://github.com/RealBhupesh",
+          "https://github.com/CooperSheroy",
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 3,
+        "duplicates": 0,
+        "checkable_leads": 3,
+        "grounded_exact": 3,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 3,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 3,
+        "request_match_scores": [
+          2,
+          2,
+          1
+        ],
+        "user_fit_scores": [
+          1,
+          1,
+          1
+        ],
+        "fabricated": 0,
+        "useful_leads": 2,
+        "verified_useful_leads": 2,
+        "ndcg": 1.0,
+        "source_types": [
+          "blog",
+          "blog",
+          "blog"
+        ],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "c01",
+      "group": "companies",
+      "mode": "companies",
+      "profile": "security_engineer_dc",
+      "variant": "with_profile",
+      "query": "Cybersecurity startups hiring in DC",
+      "gold": [],
+      "error": null,
+      "summary_text": "No relevant companies were found in the provided scraped data. To get useful leads, supply pages that list cybersecurity startups in Washington, DC or Arlington, VA, or broaden the search criteria.",
+      "leads": [],
+      "latency_s": 22.7,
+      "pages": {
+        "fetched": 1,
+        "ok": 0,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://html.duckduckgo.com/html/"
+        ]
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    },
+    {
+      "id": "a01",
+      "group": "alumni",
+      "mode": "people",
+      "profile": "ml_student_umd",
+      "variant": "with_profile",
+      "query": "SWE engineers from UMD College Park at Meta",
+      "gold": [],
+      "error": null,
+      "summary_text": "No software engineer at Meta with University of Maryland, College Park affiliation found in the provided data. Consider expanding the search to include broader sources such as alumni networks, LinkedIn profiles, or Meta employee directories.",
+      "leads": [],
+      "latency_s": 33.6,
+      "pages": {
+        "fetched": 38,
+        "ok": 37,
+        "blocked": 0,
+        "failed": 1,
+        "needed_js": 0,
+        "urls": [
+          "https://openalex.org/A5021305048",
+          "https://openalex.org/A5034989458",
+          "https://openalex.org/A5086838214",
+          "https://openalex.org/A5110270006",
+          "https://openalex.org/A5056246621",
+          "https://openalex.org/A5000749837",
+          "https://openalex.org/A5104004877",
+          "https://openalex.org/A5100727519",
+          "https://openalex.org/A5075310174",
+          "https://openalex.org/A5007851197",
+          "https://github.com/bigfootjon",
+          "https://engineering.fb.com/author/douwe-kiela/",
+          "https://engineering.fb.com/author/jason-weston/",
+          "https://engineering.fb.com/author/myle-ott/",
+          "https://engineering.fb.com/author/marcaurelio-ranzato/",
+          "https://engineering.fb.com/author/guillaume-lample/",
+          "https://engineering.fb.com/author/lu-zheng/",
+          "https://engineering.fb.com/author/rui-li/",
+          "https://engineering.fb.com/author/david-kim/",
+          "https://html.duckduckgo.com/html/",
+          "https://github.com/cixzhang",
+          "https://github.com/yangshun",
+          "https://github.com/slorber",
+          "https://github.com/vjeux",
+          "https://github.com/lex111",
+          "https://github.com/Josh-Cena",
+          "https://github.com/JoelMarcey",
+          "https://github.com/imdreamrunner",
+          "https://openalex.org/A5046061984",
+          "https://openalex.org/A5100690302",
+          "https://openalex.org/A5049041437",
+          "https://openalex.org/A5094103857",
+          "https://openalex.org/A5041835427",
+          "https://openalex.org/A5039076312",
+          "https://openalex.org/A5062658334",
+          "https://openalex.org/A5073243272",
+          "https://openalex.org/A5012474783",
+          "https://openalex.org/A5080836973"
+        ]
+      },
+      "metrics": {
+        "leads": 0,
+        "duplicates": 0,
+        "checkable_leads": 0,
+        "grounded_exact": 0,
+        "grounded_partial": 0,
+        "source_fetched_by_pipeline": 0,
+        "emails_given": 0,
+        "emails_on_page": 0,
+        "judged_leads": 0,
+        "request_match_scores": [],
+        "user_fit_scores": [],
+        "fabricated": 0,
+        "useful_leads": 0,
+        "verified_useful_leads": 0,
+        "ndcg": null,
+        "source_types": [],
+        "gold_recall": null
+      },
+      "run": 1
+    }
+  ]
+}

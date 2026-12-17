@@ -292,7 +292,7 @@ def found_facts(lead: dict) -> str:
 
 async def judge_leads(query: str, mode: str, profile: dict | None, leads: list[dict]) -> None:
     """Attach `judge` {fabricated, request_match, user_fit, reason} to each lead (mutates in place)."""
-    from llm_provider import claude_code_invoke
+    from llm_provider import llm_invoke
     from resume_profile import format_resume_profile
 
     if not leads:
@@ -307,7 +307,7 @@ async def judge_leads(query: str, mode: str, profile: dict | None, leads: list[d
             f"found: {found_facts(lead)}"
         )
     entity = "person" if mode == "people" else "company"
-    result = await claude_code_invoke(
+    result = await llm_invoke(
         system=JUDGE_SYSTEM,
         user=JUDGE_PROMPT.format(
             entity=entity,
@@ -317,6 +317,7 @@ async def judge_leads(query: str, mode: str, profile: dict | None, leads: list[d
             user_fit_rule="" if profile else NO_PROFILE_RULE,
         ),
         schema=JudgeResponse,
+        provider="claude_cli",      # the judge stays on Claude whatever the pipeline runs on (README, Phase 1b)
     )
     by_index = {item.index: item for item in result.scores}
     for i, lead in enumerate(leads):
@@ -822,7 +823,8 @@ async def main() -> None:
                 break
 
     try:
-        await pipeline.browser.close()  # avoids "Event loop is closed" noise at exit
+        if pipeline._browser is not None:   # only made if the legacy path ran
+            await pipeline._browser.close()  # avoids "Event loop is closed" noise at exit
     except Exception:
         pass
 

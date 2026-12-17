@@ -35,6 +35,7 @@ from datetime import date
 
 from sources.base import Found, PersonRecord, Task, TaskResult
 from sources.client import MAX_API_BYTES, Site, new_client
+from sources.social import SocialLink, orcid_url
 
 API = "https://api.openalex.org"
 API_KEY = os.getenv("OPENALEX_API_KEY", "").strip()
@@ -281,7 +282,9 @@ async def _run(site: Site, task: Task, result: TaskResult) -> None:
             continue
         url = author.get("id") or ""
         text = describe(author, company, company_ids, papers, first_ids=school_ids)
-        result.found.append(Found(url=url, source="openalex", title=f"{author['display_name']} (OpenAlex)", text=text))
+        orcid = orcid_url(author.get("orcid"))
+        result.found.append(Found(url=url, source="openalex", title=f"{author['display_name']} (OpenAlex)", text=text,
+                                  social=[SocialLink(author["display_name"], "orcid", orcid)] if orcid else []))
         result.found.append(Found(url=url, source="openalex", title=f"{author['display_name']} (OpenAlex)",
                                   person=person(author, company)))
     if not result.found and not result.error:
