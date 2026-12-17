@@ -36,9 +36,9 @@ services:
         value: "true"
       # Change both if Render gives the static site a different address.
       - key: FRONTEND_URL
-        value: https://reacher.onrender.com
+        value: https://reacher-fel0.onrender.com
       - key: OAUTH_REDIRECT_URI
-        value: https://reacher.onrender.com/api/callback
+        value: https://reacher-fel0.onrender.com/api/callback
       # Uploaded in the dashboard as a Secret File named client_secret.json
       - key: CLIENT_SECRET_FILE
         value: /etc/secrets/client_secret.json
@@ -73,7 +73,7 @@ services:
       # Order matters: API first, then every other path to the single-page app.
       - type: rewrite
         source: /api/*
-        destination: https://reacher-api.onrender.com/*
+        destination: https://reacher-api-1d3s.onrender.com/*
       - type: rewrite
         source: /*
         destination: /index.html

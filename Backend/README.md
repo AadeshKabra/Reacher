@@ -406,7 +406,7 @@ Both parts run on Render's free plan, described in `render.yaml` at the repo roo
 | `reacher` | Static Site (free, never sleeps) | `Frontend/vue-project`, built with `VITE_BACKEND_URL=/api` |
 | `reacher-api` | Web Service, Docker, free (512 MB, sleeps after 15 idle minutes, ~1 min to wake) | `Backend/Dockerfile`: uvicorn, `LLM_PROVIDER=groq` |
 
-**One site for the browser.** Every `*.onrender.com` subdomain is a separate site to browsers, so a login cookie set by `reacher-api.onrender.com` would not be sent from `reacher.onrender.com` (`SameSite=Lax`). The static site therefore rewrites `/api/*` to the backend, and the browser only ever talks to `reacher.onrender.com`. Render documents rewrites to a full URL but doesn't say whether redirects, `Set-Cookie` and 30-60 s requests pass through, so **check sign-in first** after deploying. If it fails: a custom domain (`app.` + `api.` of one domain), or serve `dist/` from FastAPI as one service.
+**One site for the browser.** Every `*.onrender.com` subdomain is a separate site to browsers, so a login cookie set by `reacher-api-1d3s.onrender.com` would not be sent from `reacher-fel0.onrender.com` (`SameSite=Lax`). The static site therefore rewrites `/api/*` to the backend, and the browser only ever talks to `reacher-fel0.onrender.com`. Render documents rewrites to a full URL but doesn't say whether redirects, `Set-Cookie` and 30-60 s requests pass through, so **check sign-in first** after deploying. If it fails: a custom domain (`app.` + `api.` of one domain), or serve `dist/` from FastAPI as one service.
 
 **Deployment settings** (all default to local development, so nothing changes on this machine):
 
@@ -417,8 +417,8 @@ Both parts run on Render's free plan, described in `render.yaml` at the repo roo
 | `SYNTH_MAX_LEADS`, `GROQ_MAX_TOKENS` | `8`, `1000` | Keep the reply under Qwen's free 1,000 output tokens/minute. Remove on the paid plan |
 | `SYNTH_TEXT_BUDGET` | `16000` | Total characters of page text sent to the synthesizer (`planner.page_char_limit`), so the prompt fits Groq's free 8K tokens/minute. Remove on the paid plan |
 | `DAILY_QUERY_LIMIT` | `5` | Searches per user per UTC day (`usage.py`, Mongo `usage` collection). The free Groq plan is ~20 queries a day in total |
-| `FRONTEND_URL`, `FRONTEND_ORIGINS` | `https://reacher.onrender.com` | Post-login redirect; CORS |
-| `OAUTH_REDIRECT_URI` | `https://reacher.onrender.com/api/callback` | Google sign-in callback; the state cookie's path follows it |
+| `FRONTEND_URL`, `FRONTEND_ORIGINS` | `https://reacher-fel0.onrender.com` | Post-login redirect; CORS |
+| `OAUTH_REDIRECT_URI` | `https://reacher-fel0.onrender.com/api/callback` | Google sign-in callback; the state cookie's path follows it |
 | `COOKIE_SECURE` | `true` | `Secure` cookies on HTTPS |
 | `CLIENT_SECRET_FILE` | `/etc/secrets/client_secret.json` | Google OAuth client file, uploaded as a Render Secret File |
 
@@ -430,7 +430,7 @@ Both parts run on Render's free plan, described in `render.yaml` at the repo roo
 1. Push the branch to GitHub. In Render: New → Blueprint → this repo.
 2. Fill in the `sync: false` secrets (`GROQ_API_KEY`, `JWT_SECRET`, `REACHER_MASTER_KEY`, `GITHUB_TOKEN`, `MONGODB_CONNECTION_STRING`, `CLIENT_ID`, `CLIENT_SECRET`), and add the Google client JSON under `reacher-api` → Environment → Secret Files as `client_secret.json`.
 3. If Render gave a service another address (a name already taken), update the `/api/*` rewrite destination, `FRONTEND_URL` and `OAUTH_REDIRECT_URI`.
-4. Google Cloud Console → the OAuth client: add `https://reacher.onrender.com` as an authorized JavaScript origin and `https://reacher.onrender.com/api/callback` as a redirect URI.
+4. Google Cloud Console → the OAuth client: add `https://reacher-fel0.onrender.com` as an authorized JavaScript origin and `https://reacher-fel0.onrender.com/api/callback` as a redirect URI.
 5. MongoDB Atlas → Network Access: allow Render's outbound IPs (`reacher-api` → Connect → Outbound), or 0.0.0.0/0 for a short test.
 6. Check: open the site, sign in, run one search, upload a résumé.
 
