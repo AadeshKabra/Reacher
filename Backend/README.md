@@ -19,7 +19,7 @@ This README holds the **development plan for improving search results**, so the 
 | 4 | User memory | **Mostly done.** Facts, panel, `/memory` endpoints, planner/synthesizer context, exclusion filter. Left: chat-turn history, `seen_leads`, 👍 / not relevant |
 | 5 | Speed and robustness | **Started.** Classifier merged into planner (`route_and_plan`), memory call gated, default model Sonnet 5.5 |
 | E2 | Bounded follow-up round (planner reacts to results) | **Built 2026-12-01, not eval-measured.** `followup.py` + `pipeline.gather_results`; see "E2: follow-up round" below. `REACHER_FOLLOWUP=0` turns it off |
-| D | Deployment on Render | **Prepared 2026-12-16, not yet deployed.** `render.yaml`, `Dockerfile`, `requirements.txt`; see "Deploying to Render" |
+| D | Deployment on Render | **Live since 2026-12-20** at https://reacher-fel0.onrender.com (API: reacher-api-1d3s). Google sign-in verified; Google OAuth client moved to a personal-account project (the old one belonged to a deleted account). `render.yaml`, `Dockerfile`, `requirements.txt`; see "Deploying to Render" |
 | 6 | Parallel browser agents (escalation only) | Later. See "Orchestrator and parallel agents" |
 
 **Who builds what:** each step is tagged **[You]** (the developer writes it), **[Claude]** (Claude writes it) or **[Pair]** (designed together first).
