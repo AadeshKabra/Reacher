@@ -114,13 +114,26 @@ def school_terms(school: str) -> tuple[str, list[str]]:
     return school.split(",")[0].strip(), [base]
 
 
+# Other names pages use for the same city. A résumé said "Bengaluru" and the GitHub
+# profiles said "Bangalore", so two Intuit engineers there got no location tag (2026-12-20).
+_CITY_ALIASES = [
+    ("bengaluru", "bangalore"), ("mumbai", "bombay"), ("chennai", "madras"), ("kolkata", "calcutta"),
+    ("gurugram", "gurgaon"), ("pune", "poona"), ("new york", "new york city", "nyc"),
+    ("san francisco", "sf"), ("washington", "washington dc", "dc"),
+]
+
+
 def location_terms(location: str) -> list[str]:
-    """'College Park, MD' -> ['college park']; 'San Francisco Bay Area' -> ['san francisco bay area', 'san francisco', 'bay area']."""
+    """'College Park, MD' -> ['college park']; 'San Francisco Bay Area' -> ['san francisco bay area', 'san francisco', 'bay area'];
+    'Bengaluru, India' -> ['bengaluru', 'bangalore']."""
     base = normalize(location.split(",")[0])
     out = [base]
     if base.endswith(" bay area"):
         out += [base[: -len(" bay area")], "bay area"]
-    return [t for t in out if len(t) > 2]
+    for names in _CITY_ALIASES:
+        if any(n in out for n in names):
+            out += [n for n in names if n not in out]
+    return [t for t in out if len(t) > 1]
 
 
 _PLACE_WORDS = ("location", "locations", "based in", "in", "near", "lives in", "living in", "located in")
@@ -280,17 +293,37 @@ def role_tier(lead: dict) -> int:
     return ROLE_TIERS.get((lead.get("role_check") or {}).get("status"), 0)
 
 
-def rank_leads(leads: list[dict], pages, profile: dict | None, companies: bool = False) -> list[dict]:
+# Kinds a query can make true of every lead: "Backend engineers at Intuit" gives every lead an
+# Intuit company tag, "LLM safety at Anthropic" an LLMs tag (2026-12-20). Such a tag says
+# nothing about the user. Schools and locations stay: they need the page to say so, and for
+# "UMD alumni at Google" the UMD tag is the proof a lead really is one.
+_ECHO_KINDS = ("company", "role", "skill", "topic")
+
+
+def drop_query_echoes(terms, query: str):
+    """terms without the company, role, skill and topic terms the query itself names."""
+    q = f" {normalize(query or '')} "
+    if not q.strip():
+        return terms
+    def echoed(label, phrases):
+        return any(f" {p} " in q for p in [normalize(label), *phrases] if p)
+    return [(kind, label, phrases) for kind, label, phrases in terms
+            if kind not in _ECHO_KINDS or not echoed(label, phrases)]
+
+
+def rank_leads(leads: list[dict], pages, profile: dict | None, companies: bool = False,
+               query: str = "") -> list[dict]:
     """Verified leads with match_tags and match_score, best first. The input order is the LLM's.
 
     companies=True for company leads: industries count, and the name is a company name.
     When role.py checked the leads: proven right job ("match") first, then likely and unknown
     together, then a proven different job ("conflict"); the résumé score orders each group.
+    query: résumé terms it names (drop_query_echoes) are not tags.
     """
     read = [p for p in pages if getattr(p, "success", False) and getattr(p, "text", "")]
     pages_by_url = {p.url: normalize(f"{p.title}\n{p.text}") for p in read}
     titles_by_url = {p.url: normalize(p.title or "") for p in read}
-    terms = profile_terms(profile, include_industries=companies)
+    terms = drop_query_echoes(profile_terms(profile, include_industries=companies), query)
     scored = []
     for i, lead in enumerate(leads):
         lead = dict(lead)

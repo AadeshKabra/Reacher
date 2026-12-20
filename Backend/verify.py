@@ -201,3 +201,47 @@ def verify_result(raw: str, pages, check_titles: bool = True) -> str:
     data["leads"] = leads
     data["verification"] = report.as_dict()
     return json.dumps(data)
+
+
+# ---------------------------------------------------------------------------
+# Summary that matches the leads shown
+# ---------------------------------------------------------------------------
+# The synthesizer writes its summary before any lead is dropped, so it can count leads the
+# user never sees: "two UMD alumni" with one shown, "four contacts" with three (2026-12-20).
+
+_COUNT_RE = re.compile(
+    r"\b(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"single|both|a couple|a few|a pair)\b", re.IGNORECASE)
+_SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def reconcile_summary(summary: str, before: list, after: list, noun: str = "people") -> str:
+    """The summary, fixed when leads were dropped after the LLM wrote it.
+
+    Nothing dropped: unchanged. Otherwise sentences that name a dropped lead or state a
+    count are removed, and a count of what is shown leads the rest. Plain code, no LLM."""
+    if not isinstance(summary, str) or len(after) >= len(before):
+        return summary
+    kept_names = {normalize(l.get("name", "")) for l in after if isinstance(l, dict)}
+    dropped = [normalize(l.get("name", "")) for l in before
+               if isinstance(l, dict) and normalize(l.get("name", "")) not in kept_names]
+    dropped = [n for n in dropped if n]
+    sentences = [s for s in _SENTENCE_RE.split(summary.strip()) if s]
+    kept = [s for s in sentences
+            if not _COUNT_RE.search(s)
+            and not any(f" {n} " in f" {normalize(s)} " for n in dropped)]
+    n = len(after)
+    if n == 0:
+        head = f"No {noun} could be verified on the pages Reacher read."
+    else:
+        word = noun if n != 1 else {"people": "person", "companies": "company"}.get(noun, noun)
+        head = f"Found {n} {word} backed by the pages Reacher read."
+    return " ".join([head, *kept]).strip()
+
+
+def reconcile_result_summary(data: dict, before: list, noun: str = "people") -> dict:
+    """reconcile_summary on whichever of summary / suggestions the result uses."""
+    for key in ("summary", "suggestions"):
+        if data.get(key):
+            data[key] = reconcile_summary(data[key], before, data.get("leads") or [], noun)
+    return data

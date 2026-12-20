@@ -117,3 +117,15 @@ def test_evidence_must_name_the_lead():
     assert kept[0]["evidence"] == ""                                     # on the page, but doesn't name him
     kept, _ = verify_leads([lead("Daniele Molteni", post.url, evidence="Daniele Molteni writes about WAF")], [post])
     assert kept[0]["evidence"] == "Daniele Molteni writes about WAF"
+
+
+def test_summary_counts_only_shown_leads():
+    from verify import reconcile_summary
+    before = [{"name": "Ann Lee"}, {"name": "Bo Chen"}, {"name": "Cy Diaz"}, {"name": "Di Fox"}]
+    after = before[:3]
+    s = reconcile_summary("Identified four contacts at Intuit. Di Fox leads payments. All work on backend.", before, after)
+    assert s == "Found 3 people backed by the pages Reacher read. All work on backend."
+    # Nothing dropped: the LLM's words stand.
+    assert reconcile_summary("Found two people.", after[:2], after[:2]) == "Found two people."
+    assert reconcile_summary("Two firms.", [{"name": "A"}], [], "companies").startswith("No companies could")
+    assert reconcile_summary("Two.", [{"name": "A"}, {"name": "B"}], [{"name": "A"}], "companies").startswith("Found 1 company")

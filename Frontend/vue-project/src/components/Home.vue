@@ -91,7 +91,7 @@
                 <div class="section-label">01 — Your Profile</div>
                 <div class="upload-zone" id="dropzone" :class="{ 'signed-out': !userId }" role="button" tabindex="0"
                     :aria-busy="isUploading"
-                    :aria-label="!userId ? 'Sign in with Google to upload your resume.' : (fileName ? `Resume uploaded: ${fileName}. Press Enter to replace it.` : 'Upload your resume. PDF, DOC, or DOCX, up to 5 megabytes.')"
+                    :aria-label="!userId ? 'Sign in with Google to upload your resume.' : (fileName ? `Resume uploaded: ${fileName}. Press Enter to replace it.` : 'Upload your resume. PDF or DOCX, up to 5 megabytes.')"
                     @click="userId ? uploadResume() : login()"
                     @keydown.enter.prevent="userId ? uploadResume() : login()"
                     @keydown.space.prevent="userId ? uploadResume() : login()" @dragover.prevent @dragenter.prevent
@@ -117,7 +117,7 @@
                         }}
                     </p>
                     <p class="upload-sub" v-else-if="isUploading">This may take a moment</p>
-                    <p class="upload-sub" v-else-if="!fileName">Optional — PDF, DOC, or DOCX, up to 5MB. You can
+                    <p class="upload-sub" v-else-if="!fileName">Optional — PDF or DOCX, up to 5MB. You can
                         search without it.</p>
                     <p class="upload-sub" v-else>
                         Resume uploaded
@@ -126,7 +126,7 @@
                             @keydown.space.stop.prevent="clearFile" role="button" tabindex="0">Remove</span>
                     </p>
 
-                    <input type="file" ref="fileInput" @change="handleFile" accept=".pdf,.doc,.docx"
+                    <input type="file" ref="fileInput" @change="handleFile" accept=".pdf,.docx"
                         aria-hidden="true" tabindex="-1" style="display: none">
                 </div>
             </section>
@@ -335,7 +335,7 @@
                             :disabled="isLoading">
                         <button class="attach-btn" type="button" @click="userId ? chatFileInput?.click() : login()"
                             :disabled="isUploading"
-                            :aria-label="!userId ? 'Sign in to attach your resume' : 'Attach your resume or a document (PDF, DOC, or DOCX)'"
+                            :aria-label="!userId ? 'Sign in to attach your resume' : 'Attach your resume or a document (PDF or DOCX)'"
                             :title="!userId ? 'Sign in to attach your resume' : 'Attach resume or document'">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -343,7 +343,7 @@
                                     d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                             </svg>
                         </button>
-                        <input type="file" ref="chatFileInput" @change="handleFile" accept=".pdf,.doc,.docx"
+                        <input type="file" ref="chatFileInput" @change="handleFile" accept=".pdf,.docx"
                             aria-hidden="true" tabindex="-1" style="display: none">
                     </div>
                     <button class="search-btn" @click="getQueryResponse" :disabled="isLoading" aria-label="Search">
@@ -396,7 +396,7 @@ const MAX_RESUME_SIZE = 5 * 1024 * 1024; // 5MB, matches MAX_RESUME_BYTES in the
 const UPLOAD_TIMEOUT_MS = 120000;
 // A query runs several LLM calls (classifier, planner, answer), each a fresh Claude Code process
 const QUERY_TIMEOUT_MS = 180000;
-const ALLOWED_RESUME_TYPES = ['.pdf', '.doc', '.docx'];
+const ALLOWED_RESUME_TYPES = ['.pdf', '.docx'];
 
 function renderMarkdown(text) {
     return DOMPurify.sanitize(marked.parse(text ?? '', { breaks: true }));
@@ -836,7 +836,7 @@ async function uploadResumeBackend() {
 
 function validateResumeFile(file) {
     if (!hasAllowedExtension(file.name)) {
-        uploadError.value = 'Unsupported file type. Please upload a PDF, DOC, or DOCX.';
+        uploadError.value = 'Unsupported file type. Please upload a PDF or DOCX.';
         return false;
     }
     if (file.size > MAX_RESUME_SIZE) {

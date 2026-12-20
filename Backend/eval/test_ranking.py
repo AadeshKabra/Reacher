@@ -38,7 +38,7 @@ def test_school_and_location_terms():
     assert label == "UMD" and "umd" in phrases and "university of maryland" in phrases
     assert school_terms("Unknown College of Arts")[0] == "Unknown College of Arts"
     assert location_terms("College Park, MD") == ["college park"]
-    assert location_terms("San Francisco Bay Area") == ["san francisco bay area", "san francisco", "bay area"]
+    assert location_terms("San Francisco Bay Area") == ["san francisco bay area", "san francisco", "bay area", "sf"]
 
 
 def test_ambiguous_skills_are_skipped():
@@ -177,3 +177,29 @@ def test_locations_inside_school_names_are_not_places():
     for text in ("Location: Washington, DC", "Based in College Park, MD", "Engineer in San Francisco"):
         tags = match_tags(lead("A B", "u"), normalize(text), terms)
         assert any(t["kind"] == "location" for t in tags), text
+
+
+def test_city_spellings_match_each_other():
+    assert "bangalore" in location_terms("Bengaluru, India")
+    assert "bengaluru" in location_terms("Bangalore")
+    assert "nyc" in location_terms("New York, NY")
+    terms = profile_terms({"locations": ["Bengaluru, India"]})
+    tags = match_tags(lead("A B", "u"), normalize("Software engineer based in Bangalore"), terms)
+    assert [t["label"] for t in tags] == ["Bengaluru"]
+
+
+def test_query_echoes_are_not_tags():
+    profile = {"companies": ["Intuit"], "skills": ["LLMs", "PyTorch"],
+               "schools": ["University of Maryland, College Park"]}
+    text = "Jane Doe engineer at Intuit, University of Maryland alum, works on LLMs and PyTorch"
+    p = page("https://x.com/team", text)
+    l = lead("Jane Doe", p.url, company="Intuit")
+    # Intuit and LLMs are in the query: every lead has them, so they say nothing about the user.
+    ranked = rank_leads([l], [p], profile, query="LLM backend engineers at Intuit")
+    assert sorted(t["label"] for t in ranked[0]["match_tags"]) == ["PyTorch", "UMD"]
+    # The school stays even when the query names it: it is the proof she is an alum.
+    ranked = rank_leads([l], [p], profile, query="UMD alumni at Intuit")
+    assert "UMD" in [t["label"] for t in ranked[0]["match_tags"]]
+    # No query: unchanged.
+    ranked = rank_leads([l], [p], profile)
+    assert {"Intuit", "LLMs"} <= {t["label"] for t in ranked[0]["match_tags"]}

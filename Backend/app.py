@@ -40,6 +40,7 @@ import re
 from planner import parse_json, route_and_plan
 from pypdf import PdfReader
 from resume_profile import extract_resume_profile
+from verify import reconcile_summary
 from memory import (
     update_memory, build_user_context, apply_exclusions,
     list_memory, edit_fact, delete_fact, clear_memory, add_fact, MemoryFull,
@@ -743,6 +744,7 @@ async def process_query(
     kept = apply_exclusions(leads, ctx.facts)
     if len(kept) != len(leads):
         print(f"INFO: exclusions removed {len(leads) - len(kept)} lead(s)")   # count only, no names
+        summary = reconcile_summary(summary, leads, kept, "companies" if mode == "COMPANY" else "people")
     leads = kept
 
     # Most messages change nothing, so skip the LLM memory call unless the

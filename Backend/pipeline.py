@@ -24,7 +24,7 @@ from sources import Task, TaskResult, run_tasks
 from sources.web import SEARCH_URL
 from ranking import rank_leads
 from role import RoleQuery, check_roles
-from verify import verify_result
+from verify import reconcile_result_summary, verify_result
 
 PIPELINE = os.getenv("REACHER_PIPELINE", "sources").strip().lower()
 FOLLOWUP = os.getenv("REACHER_FOLLOWUP", "1").strip().lower() not in ("0", "false", "off", "no")
@@ -179,7 +179,8 @@ async def search(query: str, tasks: list[Task], mode: str, resume_text: str, res
     results = info.get("results", [])
     rule = _employer_rule(query, mode, tasks, results, info.get("round1", len(results)))
     raw = await synthesize_results(query, pages, resume_text, prompt, memory=memory)
-    out = _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule, role=role)
+    out = _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule, role=role,
+                     query=query)
 
     if not FOLLOWUP or _lead_count(out) != 0 or info.get("rounds", 1) >= 2:
         return out
@@ -202,7 +203,8 @@ async def search(query: str, tasks: list[Task], mode: str, resume_text: str, res
         results = results + retry_info.get("results", [])
         rule = _employer_rule(query, mode, tasks, results, info.get("round1", 0))
         raw = await synthesize_results(query, pages, resume_text, prompt, memory=memory)
-        return _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule, role=role)
+        return _finalize(raw, pages, resume_profile, check_titles=check_titles, employer_rule=rule, role=role,
+                     query=query)
     except Exception as e:      # incl. LLMUnavailableError: the first answer (0 leads) still stands
         print(f"WARNING: zero-lead follow-up failed ({type(e).__name__}); keeping the first answer")
         return out
@@ -241,12 +243,17 @@ def _employer_rule(query: str, mode: str, tasks, results, trusted: int):
 
 
 def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule=None,
-              role: RoleQuery | None = None) -> str:
+              role: RoleQuery | None = None, query: str = "") -> str:
     """Phase 2, the employer and role checks, then Phase 3: keep only leads backed by a fetched
     page (verify.py), drop people with no evidence they work at the company the query names
     (employer.py), mark whether each does the job the query asks for (role.py, never drops),
     then rank them: proven right role first, different role last, résumé match within each (ranking.py).
+    Last, the summary is fixed if it counts or names leads that were dropped (verify.reconcile_summary).
     Logs counts, never names."""
+    try:
+        before = (json.loads(raw) or {}).get("leads") or []
+    except (TypeError, ValueError, AttributeError):
+        before = []
     out = verify_result(raw, pages, check_titles=check_titles)
     try:
         data = json.loads(out)
@@ -269,7 +276,7 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule
         if isinstance(report, dict):
             report["role_conflicts"] = counts["conflict"]
     profile = resume_profile.model_dump() if hasattr(resume_profile, "model_dump") else resume_profile
-    data["leads"] = rank_leads(data.get("leads") or [], pages, profile, companies=not check_titles)
+    data["leads"] = rank_leads(data.get("leads") or [], pages, profile, companies=not check_titles, query=query)
     # Profiles first: a better source page (a GitHub profile) can then also give the photo.
     data["leads"] = attach_profiles(data["leads"], pages, companies=not check_titles)
     linked = {k: sum(1 for lead in data["leads"] if lead.get(k)) for k in ("linkedin", "x", "orcid", "evidence_url")}
@@ -279,6 +286,8 @@ def _finalize(raw: str, pages, resume_profile, check_titles: bool, employer_rule
     print(f"INFO: images: {pictured} of {len(data['leads'])} leads")
     tagged = sum(1 for lead in data["leads"] if lead.get("match_tags"))
     print(f"INFO: rank: {len(data['leads'])} leads, {tagged} with match tags")
+    reconcile_result_summary(data, before if isinstance(before, list) else [],
+                             "people" if check_titles else "companies")
     return json.dumps(data)
 
 
