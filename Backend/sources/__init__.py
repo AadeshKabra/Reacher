@@ -51,6 +51,10 @@ def parse_tasks(raw: list) -> list[Task]:
         except Exception:
             continue
         key = (task.kind, task.target.lower())
+        if task.kind == "openalex":
+            # An alumni search ("University of Maryland" hint) and a topic search for the same
+            # company find different people, so both may stay (warm_paths.py adds the first).
+            key += (tuple(sorted(h.lower() for h in task.hints)),)
         if key in seen:
             continue
         seen.add(key)

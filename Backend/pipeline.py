@@ -25,6 +25,7 @@ from sources.web import SEARCH_URL
 from ranking import rank_leads
 from role import RoleQuery, check_roles
 from verify import reconcile_result_summary, verify_result
+from warm_paths import add_warm_paths
 
 PIPELINE = os.getenv("REACHER_PIPELINE", "sources").strip().lower()
 FOLLOWUP = os.getenv("REACHER_FOLLOWUP", "1").strip().lower() not in ("0", "false", "off", "no")
@@ -214,7 +215,8 @@ async def plan_tasks(query, resume_profile=None, memory="") -> tuple[list[Task],
     """(tasks, role) for a query whose mode is already known (the eval, or the classifier fallback)."""
     role = None
     try:
-        _mode, tasks, role = await route_and_plan(query, profile=resume_profile, memory=memory)
+        mode, tasks, role = await route_and_plan(query, profile=resume_profile, memory=memory)
+        tasks = add_warm_paths(tasks, mode, query, resume_profile)
     except LLMUnavailableError:
         raise
     except Exception as e:

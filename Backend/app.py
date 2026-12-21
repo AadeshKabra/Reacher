@@ -41,6 +41,7 @@ from planner import parse_json, route_and_plan
 from pypdf import PdfReader
 from resume_profile import extract_resume_profile
 from verify import reconcile_summary
+from warm_paths import add_warm_paths
 from memory import (
     update_memory, build_user_context, apply_exclusions,
     list_memory, edit_fact, delete_fact, clear_memory, add_fact, MemoryFull,
@@ -704,6 +705,7 @@ async def process_query(
     # One LLM call both classifies the query and plans its searches.
     try:
         mode, plan, role = await route_and_plan(query.message, profile=resume_profile, memory=ctx.text)
+        plan = add_warm_paths(plan, mode, query.message, resume_profile)
     except LLMUnavailableError:
         raise
     except Exception as e:
